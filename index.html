@@ -1,0 +1,5803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="MARVEL COSMOS — a cinematic Marvel fan portal for movies, heroes, reviews, favorites, surveys and the multiverse timeline.">
+<title>MARVEL COSMOS — Enter the Multiverse</title>
+
+<style>
+/* =========================================================
+   MARVEL COSMOS — COMPLETE SINGLE-FILE STYLESHEET
+   ========================================================= */
+
+:root {
+  --bg: #090014;
+  --bg-2: #11002B;
+  --bg-3: #1A0B4F;
+  --surface: rgba(21, 8, 47, .72);
+  --surface-2: rgba(38, 13, 72, .74);
+  --surface-solid: #16082f;
+  --primary: #6D28D9;
+  --primary-2: #8b5cf6;
+  --magenta: #C026D3;
+  --pink: #E879F9;
+  --cyan: #67e8f9;
+  --text: #f8f7ff;
+  --muted: #b7afd0;
+  --silver: #d8d4e5;
+  --success: #86efac;
+  --danger: #fb7185;
+  --border: rgba(232, 121, 249, .22);
+  --border-bright: rgba(232, 121, 249, .5);
+  --shadow: 0 25px 80px rgba(0, 0, 0, .45);
+  --glow: 0 0 30px rgba(192, 38, 211, .28);
+  --radius: 20px;
+  --nav-height: 76px;
+  --max-width: 1440px;
+}
+
+body.light-theme {
+  --bg: #120821;
+  --bg-2: #211044;
+  --bg-3: #3b1b67;
+  --surface: rgba(255,255,255,.10);
+  --surface-2: rgba(255,255,255,.15);
+  --surface-solid: #24113f;
+  --text: #ffffff;
+  --muted: #ded6ed;
+  --silver: #f3eff9;
+  --border: rgba(232, 121, 249, .38);
+  --border-bright: rgba(255,255,255,.55);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 15% 10%, rgba(109,40,217,.18), transparent 30%),
+    radial-gradient(circle at 90% 30%, rgba(192,38,211,.13), transparent 28%),
+    linear-gradient(135deg, var(--bg), var(--bg-2) 50%, #090014);
+  line-height: 1.6;
+  transition: background .4s ease, color .4s ease;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+::selection {
+  color: white;
+  background: var(--magenta);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 3px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---------- LOADING ---------- */
+
+#loadingScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at center, rgba(109,40,217,.25), transparent 32%),
+    #050008;
+  transition: opacity .8s ease, visibility .8s ease;
+}
+
+#loadingScreen.loaded {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader-content {
+  text-align: center;
+}
+
+.loader-logo {
+  font-size: clamp(2.3rem, 8vw, 5.5rem);
+  font-weight: 1000;
+  letter-spacing: .14em;
+  line-height: 1;
+  background: linear-gradient(90deg, #fff, var(--pink), var(--primary-2), #fff);
+  background-size: 250% auto;
+  color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: gradientFlow 2s linear infinite;
+}
+
+.loader-subtitle {
+  margin-top: 18px;
+  color: #c8bddf;
+  letter-spacing: .3em;
+  font-size: .76rem;
+  text-transform: uppercase;
+}
+
+.loader-ring {
+  width: 62px;
+  height: 62px;
+  margin: 30px auto 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.1);
+  border-top-color: var(--pink);
+  border-right-color: var(--primary-2);
+  box-shadow: 0 0 35px rgba(192,38,211,.45);
+  animation: spin 1s linear infinite;
+}
+
+/* ---------- COSMIC CANVAS ---------- */
+
+#cosmicCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: -5;
+  pointer-events: none;
+  opacity: .85;
+}
+
+.ambient-orb {
+  position: fixed;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -4;
+  filter: blur(80px);
+  opacity: .14;
+}
+
+.orb-a {
+  top: 12%;
+  left: -150px;
+  background: var(--primary);
+  animation: orbFloatA 18s ease-in-out infinite alternate;
+}
+
+.orb-b {
+  right: -150px;
+  top: 50%;
+  background: var(--magenta);
+  animation: orbFloatB 22s ease-in-out infinite alternate;
+}
+
+/* ---------- NAV ---------- */
+
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--nav-height);
+  z-index: 5000;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  background: rgba(7, 0, 17, .68);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  transition: .35s ease;
+}
+
+.navbar.scrolled {
+  background: rgba(9, 0, 20, .92);
+  box-shadow: 0 15px 50px rgba(0,0,0,.25);
+}
+
+.nav-inner {
+  width: min(var(--max-width), calc(100% - 36px));
+  height: 100%;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  font-size: 1rem;
+  font-weight: 1000;
+  letter-spacing: .12em;
+}
+
+.logo-mark {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: white;
+  background: linear-gradient(135deg, var(--primary), var(--magenta));
+  box-shadow: 0 0 25px rgba(192,38,211,.45);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.nav-link {
+  position: relative;
+  padding: 9px 11px;
+  color: #cbc4dc;
+  font-size: .82rem;
+  font-weight: 700;
+  transition: .25s ease;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--primary-2), var(--pink));
+  transition: transform .25s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: white;
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+  transform: scaleX(1);
+}
+
+.nav-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: rgba(255,255,255,.06);
+  transition: .25s ease;
+}
+
+.icon-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-bright);
+  box-shadow: var(--glow);
+  background: rgba(255,255,255,.1);
+}
+
+.search-shell {
+  position: relative;
+  width: min(270px, 26vw);
+}
+
+.global-search {
+  width: 100%;
+  height: 42px;
+  padding: 0 42px 0 15px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: white;
+  background: rgba(255,255,255,.055);
+  outline: none;
+  transition: .25s ease;
+}
+
+.global-search::placeholder {
+  color: #aaa1bf;
+}
+
+.global-search:focus {
+  border-color: var(--pink);
+  box-shadow: 0 0 25px rgba(192,38,211,.2);
+}
+
+.search-icon {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--pink);
+}
+
+.search-results {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  max-height: 410px;
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: rgba(16, 3, 34, .96);
+  backdrop-filter: blur(25px);
+  box-shadow: var(--shadow);
+}
+
+.search-result {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 0;
+  border-radius: 11px;
+  color: white;
+  text-align: left;
+  background: transparent;
+}
+
+.search-result:hover {
+  background: rgba(255,255,255,.08);
+}
+
+.search-result img {
+  width: 40px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 7px;
+}
+
+.search-result-info {
+  min-width: 0;
+}
+
+.search-result-title {
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-result-type {
+  color: var(--pink);
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+
+.search-empty {
+  padding: 20px 12px;
+  color: var(--muted);
+  text-align: center;
+  font-size: .85rem;
+}
+
+.menu-toggle {
+  display: none;
+}
+
+/* ---------- HERO ---------- */
+
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: calc(var(--nav-height) + 60px) 20px 70px;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse at 20% 35%, rgba(109,40,217,.35), transparent 38%),
+    radial-gradient(ellipse at 78% 50%, rgba(192,38,211,.24), transparent 34%),
+    linear-gradient(100deg, rgba(9,0,20,.94), rgba(9,0,20,.56), rgba(9,0,20,.88));
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .18;
+  background-image:
+    linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+  background-size: 70px 70px;
+  mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+.hero-inner {
+  width: min(var(--max-width), 100%);
+  margin: auto;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(340px, .9fr);
+  align-items: center;
+  gap: 60px;
+}
+
+.hero-copy {
+  max-width: 760px;
+  transform: translateY(var(--parallax, 0px));
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  color: #d7c8f0;
+  font-size: .73rem;
+  font-weight: 800;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 32px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--pink), transparent);
+}
+
+.hero-title {
+  font-size: clamp(3.7rem, 8.7vw, 9.2rem);
+  font-weight: 1000;
+  letter-spacing: -.065em;
+  line-height: .8;
+  text-transform: uppercase;
+  color: white;
+  text-shadow:
+    0 0 12px rgba(232,121,249,.15),
+    0 0 70px rgba(109,40,217,.25);
+}
+
+.hero-title span {
+  display: block;
+  background: linear-gradient(100deg, white 10%, #d9c7ff 38%, var(--pink) 70%, #8b5cf6);
+  background-size: 200% auto;
+  color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: gradientFlow 8s linear infinite;
+}
+
+.hero-tagline {
+  margin-top: 35px;
+  max-width: 700px;
+  font-size: clamp(1.15rem, 2.2vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: .025em;
+}
+
+.hero-description {
+  max-width: 650px;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 13px;
+  margin-top: 30px;
+}
+
+.btn {
+  position: relative;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 19px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  color: white;
+  font-weight: 850;
+  font-size: .78rem;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  overflow: hidden;
+}
+
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.16), transparent);
+  transform: translateX(-120%);
+  transition: transform .5s ease;
+}
+
+.btn:hover::before {
+  transform: translateX(120%);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn-primary {
+  border-color: rgba(232,121,249,.55);
+  background: linear-gradient(135deg, #5b21b6, #a21caf);
+  box-shadow: 0 12px 35px rgba(109,40,217,.28);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 15px 45px rgba(192,38,211,.4);
+}
+
+.btn-secondary {
+  background: rgba(255,255,255,.06);
+}
+
+.btn-danger {
+  border-color: rgba(251,113,133,.35);
+  background: rgba(127,29,29,.25);
+  color: #fecdd3;
+}
+
+.hero-visual {
+  position: relative;
+  min-height: 520px;
+  display: grid;
+  place-items: center;
+}
+
+.cosmic-planet {
+  position: relative;
+  width: min(430px, 80vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, #f5d0fe 0 2%, #c026d3 9%, #6d28d9 31%, #24104b 62%, #08000f 76%);
+  box-shadow:
+    inset -55px -25px 90px rgba(0,0,0,.85),
+    inset 25px 20px 45px rgba(255,255,255,.14),
+    0 0 40px rgba(192,38,211,.38),
+    0 0 130px rgba(109,40,217,.28);
+  animation: planetFloat 7s ease-in-out infinite;
+}
+
+.cosmic-planet::before,
+.cosmic-planet::after {
+  content: "";
+  position: absolute;
+  inset: -16%;
+  border: 1px solid rgba(232,121,249,.2);
+  border-radius: 50%;
+  transform: rotate(-20deg) scaleY(.27);
+}
+
+.cosmic-planet::after {
+  inset: -22%;
+  border-color: rgba(103,232,249,.13);
+  transform: rotate(35deg) scaleY(.2);
+}
+
+.planet-ring {
+  position: absolute;
+  inset: 24%;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 0 20px rgba(255,255,255,.08);
+}
+
+.orbit {
+  position: absolute;
+  inset: 6%;
+  border: 1px dashed rgba(255,255,255,.12);
+  border-radius: 50%;
+  animation: spin 22s linear infinite;
+}
+
+.orbit::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  top: -5px;
+  left: 45%;
+  border-radius: 50%;
+  background: var(--pink);
+  box-shadow: 0 0 25px var(--pink);
+}
+
+.hero-stat-pill {
+  position: absolute;
+  padding: 13px 16px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: rgba(17,0,43,.62);
+  backdrop-filter: blur(15px);
+  box-shadow: var(--shadow);
+  animation: pillFloat 6s ease-in-out infinite alternate;
+}
+
+.hero-stat-pill strong {
+  display: block;
+  font-size: 1.2rem;
+}
+
+.hero-stat-pill span {
+  color: var(--muted);
+  font-size: .68rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.pill-one {
+  top: 9%;
+  right: 0;
+}
+
+.pill-two {
+  bottom: 13%;
+  left: 0;
+  animation-delay: -2s;
+}
+
+.scroll-indicator {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  color: #9e94b4;
+  font-size: .63rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.scroll-mouse {
+  width: 23px;
+  height: 36px;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 14px;
+  position: relative;
+}
+
+.scroll-mouse::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  width: 3px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--pink);
+  transform: translateX(-50%);
+  animation: scrollDot 1.7s ease-in-out infinite;
+}
+
+/* ---------- GENERAL SECTIONS ---------- */
+
+.section {
+  width: min(var(--max-width), calc(100% - 36px));
+  margin: auto;
+  padding: 110px 0;
+}
+
+.section-header {
+  margin-bottom: 35px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.section-kicker {
+  color: var(--pink);
+  font-size: .68rem;
+  font-weight: 900;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+}
+
+.section-title {
+  margin-top: 6px;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 1;
+  letter-spacing: -.045em;
+}
+
+.section-description {
+  max-width: 650px;
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.section-tools {
+  flex-shrink: 0;
+}
+
+.control-input {
+  width: min(320px, 100%);
+  height: 44px;
+  padding: 0 15px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  outline: none;
+  color: white;
+  background: rgba(255,255,255,.055);
+}
+
+.control-input::placeholder {
+  color: #a49ab9;
+}
+
+.control-input:focus {
+  border-color: var(--pink);
+  box-shadow: 0 0 20px rgba(192,38,211,.16);
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+
+.filter-btn {
+  padding: 9px 13px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: #bdb4d0;
+  background: rgba(255,255,255,.035);
+  font-size: .72rem;
+  font-weight: 800;
+  transition: .2s ease;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+  color: white;
+  border-color: rgba(232,121,249,.55);
+  background: linear-gradient(100deg, rgba(109,40,217,.38), rgba(192,38,211,.25));
+  box-shadow: 0 0 18px rgba(192,38,211,.15);
+}
+
+.results-count {
+  margin: 12px 0 20px;
+  color: #9f96b5;
+  font-size: .76rem;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  padding: 55px 20px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- STATS ---------- */
+
+.stats-section {
+  padding-top: 25px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 13px;
+}
+
+.stat-card {
+  position: relative;
+  min-height: 150px;
+  padding: 23px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(255,255,255,.07), rgba(255,255,255,.025));
+  box-shadow: var(--shadow);
+}
+
+.stat-card::after {
+  content: "";
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  right: -40px;
+  bottom: -50px;
+  border-radius: 50%;
+  background: var(--primary);
+  filter: blur(30px);
+  opacity: .3;
+}
+
+.stat-icon {
+  font-size: 1.35rem;
+}
+
+.stat-value {
+  margin-top: 12px;
+  font-size: 2rem;
+  font-weight: 1000;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+/* ---------- MOVIES ---------- */
+
+.movies-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.movie-card,
+.hero-card,
+.favorite-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.07), rgba(255,255,255,.025)),
+    rgba(10,0,25,.48);
+  box-shadow: 0 18px 55px rgba(0,0,0,.28);
+  transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+
+.movie-card:hover,
+.hero-card:hover,
+.favorite-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--border-bright);
+  box-shadow:
+    0 25px 70px rgba(0,0,0,.42),
+    0 0 30px rgba(192,38,211,.12);
+}
+
+.card-poster {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(232,121,249,.4), transparent 25%),
+    linear-gradient(145deg, #211044, #08000f);
+}
+
+.card-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .55s cubic-bezier(.2,.8,.2,1);
+}
+
+.movie-card:hover .card-poster img,
+.hero-card:hover .card-poster img {
+  transform: scale(1.07);
+}
+
+.poster-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 40%, rgba(5,0,12,.85));
+}
+
+.phase-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 5px 8px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 7px;
+  color: white;
+  background: rgba(8,0,18,.65);
+  backdrop-filter: blur(10px);
+  font-size: .6rem;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+
+.favorite-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 50%;
+  color: white;
+  background: rgba(8,0,18,.66);
+  backdrop-filter: blur(10px);
+  transition: .2s ease;
+}
+
+.favorite-btn:hover,
+.favorite-btn.is-favorite {
+  color: #ff91ec;
+  border-color: rgba(232,121,249,.6);
+  background: rgba(192,38,211,.2);
+  box-shadow: 0 0 20px rgba(192,38,211,.3);
+}
+
+.card-body {
+  padding: 15px;
+}
+
+.card-title {
+  min-height: 44px;
+  font-size: .98rem;
+  line-height: 1.2;
+  font-weight: 900;
+}
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.meta-chip {
+  padding: 4px 7px;
+  border-radius: 6px;
+  color: #c9c1d9;
+  background: rgba(255,255,255,.055);
+  font-size: .6rem;
+}
+
+.rating {
+  color: #f9cf66;
+  font-weight: 900;
+}
+
+.user-rating {
+  color: var(--pink);
+}
+
+.card-description {
+  display: -webkit-box;
+  min-height: 44px;
+  margin-top: 10px;
+  overflow: hidden;
+  color: #a9a1b8;
+  font-size: .72rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.card-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+  margin-top: 13px;
+}
+
+.card-actions .btn {
+  min-height: 38px;
+  padding: 0 9px;
+  font-size: .65rem;
+}
+
+/* ---------- HEROES ---------- */
+
+.heroes-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.hero-card .card-poster {
+  aspect-ratio: 4 / 5;
+}
+
+.hero-card .card-title {
+  min-height: auto;
+}
+
+.hero-power {
+  margin-top: 7px;
+  color: var(--pink);
+  font-size: .7rem;
+  font-weight: 800;
+}
+
+.hero-card .card-description {
+  min-height: 64px;
+  -webkit-line-clamp: 3;
+}
+
+.hero-team {
+  margin-top: 7px;
+  color: #aaa1bc;
+  font-size: .68rem;
+}
+
+/* ---------- FAVORITES ---------- */
+
+.favorite-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.favorite-tab {
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+  background: rgba(255,255,255,.04);
+  font-size: .72rem;
+  font-weight: 800;
+}
+
+.favorite-tab.active {
+  color: white;
+  background: linear-gradient(120deg, rgba(109,40,217,.45), rgba(192,38,211,.3));
+}
+
+.favorites-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.favorite-card {
+  min-height: 210px;
+  padding: 16px;
+}
+
+.favorite-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 13px;
+}
+
+.favorite-card .favorite-type {
+  margin-top: 12px;
+  color: var(--pink);
+  font-size: .62rem;
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.favorite-card h3 {
+  margin-top: 4px;
+  font-size: .95rem;
+}
+
+/* ---------- SURVEY ---------- */
+
+.survey-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
+  gap: 30px;
+  align-items: start;
+}
+
+.survey-intro {
+  position: sticky;
+  top: 100px;
+}
+
+.survey-intro h3 {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: .95;
+  letter-spacing: -.04em;
+}
+
+.survey-intro p {
+  margin-top: 16px;
+  color: var(--muted);
+}
+
+.survey-form,
+.personality-card {
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 25px;
+  background: rgba(255,255,255,.045);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(15px);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.form-field.full {
+  grid-column: 1 / -1;
+}
+
+.form-label {
+  color: #ddd6e9;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.form-control {
+  width: 100%;
+  min-height: 45px;
+  padding: 10px 13px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  outline: none;
+  color: white;
+  background: rgba(0,0,0,.18);
+}
+
+textarea.form-control {
+  min-height: 120px;
+  resize: vertical;
+}
+
+select.form-control option {
+  color: white;
+  background: #16082f;
+}
+
+.form-control:focus {
+  border-color: var(--pink);
+  box-shadow: 0 0 18px rgba(192,38,211,.14);
+}
+
+.star-rating {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+.star-rating input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.star-rating label {
+  color: #5f566e;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: .15s ease;
+}
+
+.star-rating label:hover,
+.star-rating label:hover ~ label,
+.star-rating input:checked ~ label {
+  color: #ffd15c;
+  text-shadow: 0 0 15px rgba(255,209,92,.35);
+}
+
+.personality-card {
+  margin-top: 24px;
+  text-align: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.personality-card::before {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  left: 50%;
+  top: -130px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--magenta);
+  filter: blur(80px);
+  opacity: .2;
+}
+
+.personality-icon {
+  position: relative;
+  font-size: 3rem;
+}
+
+.personality-welcome {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.personality-name {
+  margin-top: 3px;
+  font-size: clamp(2rem, 5vw, 3.7rem);
+  line-height: 1;
+  font-weight: 1000;
+  background: linear-gradient(90deg, white, var(--pink), var(--primary-2));
+  color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+.personality-description {
+  max-width: 600px;
+  margin: 15px auto 0;
+  color: #c9c1d8;
+}
+
+/* ---------- TIMELINE ---------- */
+
+.timeline {
+  position: relative;
+  padding: 20px 0;
+}
+
+.timeline-line {
+  position: absolute;
+  top: 35px;
+  bottom: 35px;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(var(--primary), var(--magenta), var(--primary));
+  box-shadow: 0 0 20px rgba(192,38,211,.4);
+}
+
+.phase-selector {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  margin-bottom: 45px;
+}
+
+.phase-node {
+  min-height: 75px;
+  padding: 12px 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: #a99fbc;
+  background: rgba(255,255,255,.04);
+  transition: .25s ease;
+}
+
+.phase-node strong {
+  display: block;
+  color: white;
+  font-size: .85rem;
+}
+
+.phase-node span {
+  display: block;
+  margin-top: 3px;
+  font-size: .63rem;
+}
+
+.phase-node:hover,
+.phase-node.active {
+  transform: translateY(-3px);
+  border-color: var(--pink);
+  color: white;
+  background: linear-gradient(135deg, rgba(109,40,217,.4), rgba(192,38,211,.25));
+  box-shadow: 0 0 28px rgba(192,38,211,.16);
+}
+
+.timeline-items {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 22px;
+}
+
+.timeline-item {
+  width: calc(50% - 40px);
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: rgba(17,0,43,.72);
+  box-shadow: var(--shadow);
+  transition: .3s ease;
+}
+
+.timeline-item:nth-child(even) {
+  margin-left: auto;
+}
+
+.timeline-item:hover {
+  border-color: var(--border-bright);
+  transform: translateY(-4px);
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin-top: 6px;
+  border: 3px solid var(--bg);
+  border-radius: 50%;
+  background: var(--pink);
+  box-shadow: 0 0 20px var(--pink);
+}
+
+.timeline-item:nth-child(odd)::before {
+  right: calc(50% - 46px);
+}
+
+.timeline-item:nth-child(even)::before {
+  left: calc(50% - 46px);
+}
+
+.timeline-year {
+  color: var(--pink);
+  font-size: .68rem;
+  font-weight: 900;
+  letter-spacing: .12em;
+}
+
+.timeline-title {
+  margin-top: 3px;
+  font-weight: 900;
+}
+
+.timeline-meta {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: .7rem;
+}
+
+/* ---------- ABOUT ---------- */
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.about-card {
+  padding: 30px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: rgba(255,255,255,.045);
+}
+
+.about-card h3 {
+  font-size: 1.35rem;
+}
+
+.about-card p {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.about-highlight {
+  margin-top: 22px;
+  padding: 18px;
+  border-left: 2px solid var(--pink);
+  background: rgba(192,38,211,.08);
+  color: #d8d0e6;
+}
+
+/* ---------- FOOTER ---------- */
+
+footer {
+  margin-top: 50px;
+  border-top: 1px solid rgba(255,255,255,.08);
+  background: rgba(3,0,8,.7);
+}
+
+.footer-inner {
+  width: min(var(--max-width), calc(100% - 36px));
+  margin: auto;
+  padding: 50px 0 30px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 40px;
+}
+
+.footer-brand p {
+  max-width: 420px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.footer-title {
+  color: white;
+  font-size: .72rem;
+  font-weight: 900;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+
+.footer-links {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.footer-links a {
+  color: #a9a0b9;
+  font-size: .8rem;
+  transition: .2s ease;
+}
+
+.footer-links a:hover {
+  color: var(--pink);
+  transform: translateX(3px);
+}
+
+.footer-bottom {
+  width: min(var(--max-width), calc(100% - 36px));
+  margin: auto;
+  padding: 20px 0;
+  border-top: 1px solid rgba(255,255,255,.06);
+  color: #777083;
+  font-size: .7rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+/* ---------- MODAL ---------- */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 25px;
+  background: rgba(3,0,8,.78);
+  backdrop-filter: blur(16px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: .3s ease;
+}
+
+.modal.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.modal-dialog {
+  position: relative;
+  width: min(1000px, 100%);
+  max-height: min(900px, 92vh);
+  overflow-y: auto;
+  border: 1px solid var(--border-bright);
+  border-radius: 25px;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(109,40,217,.22), transparent 35%),
+    #100421;
+  box-shadow:
+    0 40px 120px rgba(0,0,0,.65),
+    0 0 70px rgba(192,38,211,.12);
+  transform: translateY(30px) scale(.97);
+  transition: .35s cubic-bezier(.2,.8,.2,1);
+}
+
+.modal.open .modal-dialog {
+  transform: translateY(0) scale(1);
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 50%;
+  color: white;
+  background: rgba(5,0,13,.72);
+  font-size: 1.2rem;
+}
+
+.modal-content {
+  padding: 30px;
+}
+
+.movie-detail-top,
+.hero-detail-top {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 30px;
+}
+
+.detail-image {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  box-shadow: 0 25px 60px rgba(0,0,0,.4);
+}
+
+.hero-detail-top .detail-image {
+  aspect-ratio: 4 / 5;
+}
+
+.detail-type {
+  color: var(--pink);
+  font-size: .67rem;
+  font-weight: 900;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+
+.detail-title {
+  margin-top: 6px;
+  font-size: clamp(2rem, 5vw, 3.7rem);
+  line-height: .95;
+  letter-spacing: -.04em;
+}
+
+.detail-subtitle {
+  margin-top: 7px;
+  color: var(--muted);
+}
+
+.detail-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.detail-meta {
+  padding: 12px;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 11px;
+  background: rgba(255,255,255,.04);
+}
+
+.detail-meta-label {
+  color: #8f869f;
+  font-size: .6rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.detail-meta-value {
+  margin-top: 2px;
+  color: #eee9f6;
+  font-size: .82rem;
+  font-weight: 750;
+}
+
+.detail-section {
+  margin-top: 27px;
+}
+
+.detail-section h4 {
+  color: white;
+  font-size: .75rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.detail-section p {
+  margin-top: 8px;
+  color: #b8afc5;
+  font-size: .88rem;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.detail-tag {
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: #d6cde1;
+  background: rgba(255,255,255,.04);
+  font-size: .67rem;
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.trailer-btn {
+  border-color: rgba(232,121,249,.5);
+}
+
+.reviews-section {
+  margin-top: 35px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+
+.review-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+  padding: 15px;
+  border-radius: 14px;
+  background: rgba(255,255,255,.04);
+}
+
+.average-number {
+  font-size: 2.3rem;
+  font-weight: 1000;
+}
+
+.review-stars {
+  color: #ffd15c;
+  letter-spacing: 2px;
+}
+
+.review-count {
+  color: var(--muted);
+  font-size: .7rem;
+}
+
+.review-form {
+  margin-top: 20px;
+  display: grid;
+  gap: 12px;
+}
+
+.review-row {
+  display: grid;
+  grid-template-columns: 1fr 160px;
+  gap: 12px;
+}
+
+.review-item {
+  padding: 15px 0;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reviewer-name {
+  font-weight: 850;
+}
+
+.review-date {
+  color: #777083;
+  font-size: .65rem;
+}
+
+.review-text {
+  margin-top: 6px;
+  color: #bdb4c9;
+  font-size: .82rem;
+}
+
+.hero-detail-columns {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.detail-box {
+  padding: 15px;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 13px;
+  background: rgba(255,255,255,.035);
+}
+
+.detail-box h5 {
+  color: var(--pink);
+  font-size: .65rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.detail-box p {
+  margin-top: 6px;
+  font-size: .76rem;
+}
+
+/* ---------- TOAST ---------- */
+
+.toast-container {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 20000;
+  display: grid;
+  gap: 9px;
+  width: min(360px, calc(100% - 40px));
+}
+
+.toast {
+  padding: 14px 16px;
+  border: 1px solid var(--border-bright);
+  border-radius: 13px;
+  color: white;
+  background: rgba(18,2,39,.94);
+  box-shadow: var(--shadow), var(--glow);
+  animation: toastIn .3s ease forwards;
+  font-size: .8rem;
+}
+
+.toast.success {
+  border-color: rgba(134,239,172,.4);
+}
+
+.toast.error {
+  border-color: rgba(251,113,133,.45);
+}
+
+/* ---------- SCROLL REVEAL ---------- */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------- ANIMATIONS ---------- */
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes gradientFlow {
+  to { background-position: 250% center; }
+}
+
+@keyframes planetFloat {
+  0%,100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-18px) rotate(2deg); }
+}
+
+@keyframes pillFloat {
+  from { transform: translateY(0); }
+  to { transform: translateY(-14px); }
+}
+
+@keyframes orbFloatA {
+  to { transform: translate(250px, 80px); }
+}
+
+@keyframes orbFloatB {
+  to { transform: translate(-200px, -100px); }
+}
+
+@keyframes scrollDot {
+  0% { opacity: 0; transform: translate(-50%, 0); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, 12px); }
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(15px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes personalityIn {
+  from { opacity: 0; transform: scale(.94) translateY(12px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ---------- RESPONSIVE ---------- */
+
+@media (max-width: 1250px) {
+  .movies-grid,
+  .heroes-grid,
+  .favorites-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .nav-links {
+    gap: 0;
+  }
+
+  .nav-link {
+    padding-inline: 7px;
+  }
+}
+
+@media (max-width: 1050px) {
+  .hero-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-copy {
+    text-align: center;
+    margin: auto;
+  }
+
+  .hero-actions {
+    justify-content: center;
+  }
+
+  .hero-description {
+    margin-inline: auto;
+  }
+
+  .hero-visual {
+    min-height: 420px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .survey-wrap {
+    grid-template-columns: 1fr;
+  }
+
+  .survey-intro {
+    position: static;
+  }
+
+  .movies-grid,
+  .heroes-grid,
+  .favorites-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .search-shell {
+    width: min(230px, 24vw);
+  }
+}
+
+@media (max-width: 820px) {
+  .nav-inner {
+    width: calc(100% - 24px);
+  }
+
+  .menu-toggle {
+    display: grid;
+  }
+
+  .nav-tools {
+    margin-left: auto;
+  }
+
+  .search-shell {
+    width: min(250px, 45vw);
+  }
+
+  .nav-links {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 12px;
+    right: 12px;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: rgba(12,1,27,.96);
+    backdrop-filter: blur(25px);
+    box-shadow: var(--shadow);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: .25s ease;
+  }
+
+  .nav-links.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .nav-link {
+    padding: 13px;
+    border-radius: 10px;
+  }
+
+  .nav-link:hover {
+    background: rgba(255,255,255,.06);
+  }
+
+  .nav-link::after {
+    display: none;
+  }
+
+  .section {
+    padding: 80px 0;
+  }
+
+  .section-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .section-tools,
+  .control-input {
+    width: 100%;
+  }
+
+  .phase-selector {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .timeline-line {
+    left: 16px;
+  }
+
+  .timeline-item,
+  .timeline-item:nth-child(even) {
+    width: calc(100% - 45px);
+    margin-left: 45px;
+  }
+
+  .timeline-item:nth-child(odd)::before,
+  .timeline-item:nth-child(even)::before {
+    left: -36px;
+    right: auto;
+  }
+
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-inner {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 620px) {
+  :root {
+    --nav-height: 68px;
+  }
+
+  .navbar {
+    height: var(--nav-height);
+  }
+
+  .logo {
+    font-size: .78rem;
+    letter-spacing: .08em;
+  }
+
+  .logo-mark {
+    width: 31px;
+    height: 31px;
+  }
+
+  .search-shell {
+    position: static;
+    width: 42px;
+  }
+
+  .global-search {
+    position: absolute;
+    top: calc(100% + 9px);
+    left: 12px;
+    right: 12px;
+    width: calc(100% - 24px);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-5px);
+    transition: .2s ease;
+  }
+
+  .search-shell.focused .global-search {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .search-shell.focused {
+    width: 42px;
+  }
+
+  .search-shell.focused .search-results {
+    top: calc(100% + 58px);
+    left: 12px;
+    right: 12px;
+  }
+
+  .hero {
+    padding-top: 110px;
+  }
+
+  .hero-title {
+    font-size: clamp(3rem, 17vw, 5rem);
+  }
+
+  .hero-tagline {
+    margin-top: 25px;
+    font-size: 1rem;
+  }
+
+  .hero-description {
+    font-size: .86rem;
+  }
+
+  .hero-visual {
+    min-height: 330px;
+  }
+
+  .cosmic-planet {
+    width: 280px;
+  }
+
+  .hero-stat-pill {
+    padding: 9px 11px;
+  }
+
+  .pill-one {
+    right: 2%;
+  }
+
+  .pill-two {
+    left: 2%;
+  }
+
+  .stats-grid,
+  .movies-grid,
+  .heroes-grid,
+  .favorites-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat-card {
+    min-height: 125px;
+    padding: 16px;
+  }
+
+  .stat-value {
+    font-size: 1.6rem;
+  }
+
+  .form-grid,
+  .hero-detail-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .form-field.full {
+    grid-column: auto;
+  }
+
+  .survey-form,
+  .personality-card {
+    padding: 18px;
+  }
+
+  .movie-detail-top,
+  .hero-detail-top {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-image {
+    width: min(220px, 100%);
+    margin: auto;
+  }
+
+  .modal {
+    padding: 8px;
+  }
+
+  .modal-dialog {
+    max-height: 96vh;
+    border-radius: 18px;
+  }
+
+  .modal-content {
+    padding: 20px 15px;
+  }
+
+  .review-row {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-meta-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .phase-selector {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .footer-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-brand {
+    grid-column: auto;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 400px) {
+  .stats-grid,
+  .movies-grid,
+  .heroes-grid,
+  .favorites-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card-title {
+    min-height: auto;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .001ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- =========================================================
+     LOADING SCREEN
+     ========================================================= -->
+<div id="loadingScreen" aria-label="Loading Marvel Cosmos">
+  <div class="loader-content">
+    <div class="loader-logo">MARVEL COSMOS</div>
+    <div class="loader-subtitle">ENTERING THE MULTIVERSE...</div>
+    <div class="loader-ring"></div>
+  </div>
+</div>
+
+<canvas id="cosmicCanvas" aria-hidden="true"></canvas>
+<div class="ambient-orb orb-a"></div>
+<div class="ambient-orb orb-b"></div>
+
+<!-- =========================================================
+     NAVIGATION
+     ========================================================= -->
+<header class="navbar" id="navbar">
+  <div class="nav-inner">
+
+    <a href="#home" class="logo" aria-label="Marvel Cosmos Home">
+      <span class="logo-mark">✦</span>
+      <span>MARVEL COSMOS</span>
+    </a>
+
+    <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+      <a class="nav-link active" href="#home">Home</a>
+      <a class="nav-link" href="#movies">Movies</a>
+      <a class="nav-link" href="#heroes">Heroes</a>
+      <a class="nav-link" href="#survey">Survey</a>
+      <a class="nav-link" href="#timeline">Timeline</a>
+      <a class="nav-link" href="#favorites">Favorites</a>
+      <a class="nav-link" href="#about">About</a>
+    </nav>
+
+    <div class="nav-tools">
+
+      <div class="search-shell" id="searchShell">
+        <input
+          id="globalSearch"
+          class="global-search"
+          type="search"
+          autocomplete="off"
+          placeholder="Search Marvel movie, hero or character..."
+          aria-label="Search Marvel movie, hero or character"
+        >
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <div id="searchResults" class="search-results hidden"></div>
+      </div>
+
+      <button
+        id="themeToggle"
+        class="icon-btn"
+        type="button"
+        aria-label="Toggle cosmic theme"
+        title="Toggle theme"
+      >☾</button>
+
+      <button
+        id="mobileSearchBtn"
+        class="icon-btn"
+        type="button"
+        aria-label="Open search"
+        title="Search"
+      >⌕</button>
+
+      <button
+        id="menuToggle"
+        class="icon-btn menu-toggle"
+        type="button"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+      >☰</button>
+    </div>
+
+  </div>
+</header>
+
+<main>
+
+<!-- =========================================================
+     HOME
+     ========================================================= -->
+<section id="home" class="hero">
+  <div class="hero-inner">
+
+    <div class="hero-copy">
+      <div class="eyebrow">THE ULTIMATE FAN MULTIVERSE</div>
+
+      <h1 class="hero-title">
+        <span>MARVEL</span>
+        <span>COSMOS</span>
+      </h1>
+
+      <div class="hero-tagline">
+        ENTER THE UNIVERSE OF HEROES, VILLAINS &amp; LEGENDS
+      </div>
+
+      <p class="hero-description">
+        Explore Marvel movies, legendary superheroes, iconic stories,
+        ratings, reviews and the worlds of the Marvel Universe.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#movies">EXPLORE MOVIES →</a>
+        <a class="btn btn-secondary" href="#heroes">EXPLORE HEROES →</a>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="cosmic-planet">
+        <div class="planet-ring"></div>
+        <div class="orbit"></div>
+      </div>
+
+      <div class="hero-stat-pill pill-one">
+        <strong id="heroMovieCount">33+</strong>
+        <span>Movie Worlds</span>
+      </div>
+
+      <div class="hero-stat-pill pill-two">
+        <strong id="heroHeroCount">28+</strong>
+        <span>Legends</span>
+      </div>
+    </div>
+
+  </div>
+
+  <a class="scroll-indicator" href="#statistics" aria-label="Scroll to statistics">
+    <span>Scroll to explore</span>
+    <span class="scroll-mouse"></span>
+  </a>
+</section>
+
+<!-- =========================================================
+     STATISTICS
+     ========================================================= -->
+<section id="statistics" class="section stats-section reveal">
+  <div class="section-header">
+    <div>
+      <div class="section-kicker">THE COSMIC DATABASE</div>
+      <h2 class="section-title">MARVEL COSMOS STATISTICS</h2>
+      <p class="section-description">
+        A live dashboard generated directly from the Marvel Cosmos collection
+        and your personal activity.
+      </p>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-icon">🎬</div>
+      <div id="statMovies" class="stat-value">0</div>
+      <div class="stat-label">Movies</div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon">🦸</div>
+      <div id="statHeroes" class="stat-value">0</div>
+      <div class="stat-label">Heroes</div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon">⭐</div>
+      <div id="statRating" class="stat-value">0.0</div>
+      <div class="stat-label">Average Rating</div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon">❤️</div>
+      <div id="statFavorites" class="stat-value">0</div>
+      <div class="stat-label">Favorites</div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div id="statParticipants" class="stat-value">0</div>
+      <div class="stat-label">Survey Participants</div>
+    </article>
+  </div>
+</section>
+
+<!-- =========================================================
+     MOVIES
+     ========================================================= -->
+<section id="movies" class="section reveal">
+  <div class="section-header">
+    <div>
+      <div class="section-kicker">DISCOVER THE STORIES</div>
+      <h2 class="section-title">MARVEL MOVIE COLLECTION</h2>
+      <p class="section-description">
+        Search, filter, rate and save your favorite cinematic adventures.
+      </p>
+    </div>
+
+    <div class="section-tools">
+      <input
+        id="movieSearch"
+        class="control-input"
+        type="search"
+        placeholder="Search movies..."
+        aria-label="Search movies"
+      >
+    </div>
+  </div>
+
+  <div id="movieFilters" class="filters" aria-label="Movie categories">
+    <button class="filter-btn active" data-category="All Movies">All Movies</button>
+    <button class="filter-btn" data-category="MCU">MCU</button>
+    <button class="filter-btn" data-category="Avengers">Avengers</button>
+    <button class="filter-btn" data-category="Spider-Man">Spider-Man</button>
+    <button class="filter-btn" data-category="Guardians">Guardians</button>
+    <button class="filter-btn" data-category="Thor">Thor</button>
+    <button class="filter-btn" data-category="Captain America">Captain America</button>
+    <button class="filter-btn" data-category="Iron Man">Iron Man</button>
+    <button class="filter-btn" data-category="X-Men">X-Men</button>
+    <button class="filter-btn" data-category="Deadpool">Deadpool</button>
+    <button class="filter-btn" data-category="Other Marvel">Other Marvel</button>
+  </div>
+
+  <div id="movieResultsCount" class="results-count"></div>
+  <div id="moviesGrid" class="movies-grid"></div>
+</section>
+
+<!-- =========================================================
+     HEROES
+     ========================================================= -->
+<section id="heroes" class="section reveal">
+  <div class="section-header">
+    <div>
+      <div class="section-kicker">THE LEGENDS</div>
+      <h2 class="section-title">MARVEL HEROES</h2>
+      <p class="section-description">
+        Discover origins, powers, teams, relationships, quotes and major appearances.
+      </p>
+    </div>
+
+    <div class="section-tools">
+      <input
+        id="heroSearch"
+        class="control-input"
+        type="search"
+        placeholder="Search heroes or powers..."
+        aria-label="Search heroes"
+      >
+    </div>
+  </div>
+
+  <div id="heroFilters" class="filters" aria-label="Hero categories">
+    <button class="filter-btn active" data-category="All">All</button>
+    <button class="filter-btn" data-category="Avengers">Avengers</button>
+    <button class="filter-btn" data-category="Guardians">Guardians</button>
+    <button class="filter-btn" data-category="X-Men">X-Men</button>
+    <button class="filter-btn" data-category="Street-Level">Street-Level</button>
+    <button class="filter-btn" data-category="Cosmic">Cosmic</button>
+    <button class="filter-btn" data-category="Mystic">Mystic</button>
+  </div>
+
+  <div id="heroResultsCount" class="results-count"></div>
+  <div id="heroesGrid" class="heroes-grid"></div>
+</section>
+
+<!-- =========================================================
+     FAVORITES
+     ========================================================= -->
+<section id="favorites" class="section reveal">
+  <div class="section-header">
+    <div>
+      <div class="section-kicker">YOUR PERSONAL COLLECTION</div>
+      <h2 class="section-title">MY FAVORITES</h2>
+      <p class="section-description">
+        Your saved Marvel movies and heroes are stored locally in your browser.
+      </p>
+    </div>
+
+    <button id="clearFavoritesBtn" class="btn btn-danger" type="button">
+      CLEAR FAVORITES
+    </button>
+  </div>
+
+  <div class="favorite-tabs">
+    <button class="favorite-tab active" data-favorite-filter="all">All</button>
+    <button class="favorite-tab" data-favorite-filter="movie">Movies</button>
+    <button class="favorite-tab" data-favorite-filter="hero">Heroes</button>
+  </div>
+
+  <div id="favoritesGrid" class="favorites-grid"></div>
+</section>
+
+<!-- =========================================================
+     SURVEY
+     ========================================================= -->
+<section id="survey" class="section reveal">
+  <div class="section-header">
+    <div>
+      <div class="section-kicker">IDENTIFY YOUR PLACE IN THE MULTIVERSE</div>
+      <h2 class="section-title">WHAT KIND OF MARVEL FAN ARE YOU?</h2>
+    </div>
+  </div>
+
+  <div class="survey-wrap">
+
+    <div class="survey-intro">
+      <h3>Your universe.<br>Your choices.<br>Your legend.</h3>
+      <p>
+        Answer the questions and Marvel Cosmos will calculate a fan personality
+        based on your favorite heroes, teams, phases and movie preferences.
+      </p>
+
+      <div class="about-highlight">
+        Your result is saved locally so you can return to your cosmic identity
+        whenever you revisit the page.
+      </div>
+    </div>
+
+    <div>
+      <form id="surveyForm" class="survey-form">
+
+        <div class="form-grid">
+
+          <div class="form-field">
+            <label class="form-label" for="surveyName">Name</label>
+            <input id="surveyName" class="form-control" required maxlength="60">
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="surveyMovie">Favorite Marvel Movie</label>
+            <select id="surveyMovie" class="form-control" required></select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="surveyHero">Favorite Marvel Hero</label>
+            <select id="surveyHero" class="form-control" required></select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="surveyTeam">Favorite Team</label>
+            <select id="surveyTeam" class="form-control" required>
+              <option value="">Choose...</option>
+              <option>Avengers</option>
+              <option>Guardians of the Galaxy</option>
+              <option>X-Men</option>
+              <option>Fantastic Four</option>
+              <option>Defenders</option>
+              <option>Young Avengers</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="surveyPhase">Favorite Phase</label>
+            <select id="surveyPhase" class="form-control" required>
+              <option value="">Choose...</option>
+              <option>Phase 1</option>
+              <option>Phase 2</option>
+              <option>Phase 3</option>
+              <option>Phase 4</option>
+              <option>Phase 5</option>
+              <option>Phase 6</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="surveyType">Preferred Movie Type</label>
+            <select id="surveyType" class="form-control" required>
+              <option value="">Choose...</option>
+              <option>Action</option>
+              <option>Comedy</option>
+              <option>Sci-Fi</option>
+              <option>Multiverse</option>
+              <option>Superhero Origin</option>
+              <option>Team-up</option>
+              <option>Cosmic</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label">Marvel Rating</label>
+            <div class="star-rating" aria-label="Marvel rating">
+              <input type="radio" id="surveyStar5" name="surveyRating" value="5" required>
+              <label for="surveyStar5" title="5 stars">★</label>
+
+              <input type="radio" id="surveyStar4" name="surveyRating" value="4">
+              <label for="surveyStar4" title="4 stars">★</label>
+
+              <input type="radio" id="surveyStar3" name="surveyRating" value="3">
+              <label for="surveyStar3" title="3 stars">★</label>
+
+              <input type="radio" id="surveyStar2" name="surveyRating" value="2">
+              <label for="surveyStar2" title="2 stars">★</label>
+
+              <input type="radio" id="surveyStar1" name="surveyRating" value="1">
+              <label for="surveyStar1" title="1 star">★</label>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="surveyFriend">
+              Which Marvel character would you want as your best friend?
+            </label>
+            <input id="surveyFriend" class="form-control" required maxlength="80">
+          </div>
+
+          <div class="form-field full">
+            <label class="form-label" for="surveyMemory">Favorite Marvel Memory</label>
+            <textarea
+              id="surveyMemory"
+              class="form-control"
+              required
+              maxlength="500"
+              placeholder="Tell us about a Marvel moment you will never forget..."
+            ></textarea>
+          </div>
+
+          <div class="form-field full">
+            <label class="form-label" for="surveyPower">
+              If you could have one superpower, which would you choose?
+            </label>
+            <input
+              id="surveyPower"
+              class="form-control"
+              required
+              maxlength="120"
+              placeholder="e.g. Teleportation, super strength, reality manipulation..."
+            >
+          </div>
+
+          <div class="form-field full">
+            <button class="btn btn-primary" type="submit">
+              SUBMIT SURVEY ✦
+            </button>
+          </div>
+
+        </div>
+      </form>
+
+      <div id="personalityResult" class="personality-card hidden"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- =========================================================
+     TIMELINE
+     ========================================================= -->
+<section id="timeline" class="section reveal">
+  <div class="section-header">
+    <div>
+      <div class="section-kicker">THE CINEMATIC SAGA</div>
+      <h2 class="section-title">MARVEL CINEMATIC TIMELINE</h2>
+      <p class="section-description">
+        Select a phase to explore the movies belonging to that chapter of the saga.
+      </p>
+    </div>
+  </div>
+
+  <div class="timeline">
+    <div id="phaseSelector" class="phase-selector">
+      <button class="phase-node active" data-phase="Phase 1">
+        <strong>PHASE 1</strong><span>Genesis</span>
+      </button>
+      <button class="phase-node" data-phase="Phase 2">
+        <strong>PHASE 2</strong><span>Expansion</span>
+      </button>
+      <button class="phase-node" data-phase="Phase 3">
+        <strong>PHASE 3</strong><span>Infinity</span>
+      </button>
+      <button class="phase-node" data-phase="Phase 4">
+        <strong>PHASE 4</strong><span>Aftermath</span>
+      </button>
+      <button class="phase-node" data-phase="Phase 5">
+        <strong>PHASE 5</strong><span>Multiverse</span>
+      </button>
+      <button class="phase-node" data-phase="Phase 6">
+        <strong>PHASE 6</strong><span>New Saga</span>
+      </button>
+    </div>
+
+    <div class="timeline-line"></div>
+    <div id="timelineItems" class="timeline-items"></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     ABOUT
+     ========================================================= -->
+<section id="about" class="section reveal">
+  <div class="section-header">
+    <div>
+      <div class="section-kicker">ABOUT THE PROJECT</div>
+      <h2 class="section-title">WELCOME TO THE COSMOS</h2>
+    </div>
+  </div>
+
+  <div class="about-grid">
+    <article class="about-card">
+      <h3>Built for Marvel fans</h3>
+      <p>
+        MARVEL COSMOS is a fan-made educational portal designed as a single
+        HTML file. It combines a movie library, hero encyclopedia, reviews,
+        favorites, fan personality system and interactive cinematic timeline.
+      </p>
+
+      <div class="about-highlight">
+        Everything is powered by HTML, CSS and vanilla JavaScript. No backend,
+        database or framework is required.
+      </div>
+    </article>
+
+    <article class="about-card">
+      <h3>Your data stays in your browser</h3>
+      <p>
+        Favorites, reviews, theme preferences and survey information use
+        browser localStorage. Nothing is sent to a server by this page.
+      </p>
+
+      <div class="about-highlight">
+        Tip: try the global search for a hero alias such as "Web-Head",
+        "Shellhead", "Cap" or "Merc with a Mouth".
+      </div>
+    </article>
+  </div>
+</section>
+
+</main>
+
+<!-- =========================================================
+     FOOTER
+     ========================================================= -->
+<footer>
+  <div class="footer-inner">
+
+    <div class="footer-brand">
+      <div class="logo">
+        <span class="logo-mark">✦</span>
+        <span>MARVEL COSMOS</span>
+      </div>
+      <p>
+        Explore the stories. Discover the heroes. Enter the multiverse.
+      </p>
+    </div>
+
+    <div>
+      <div class="footer-title">Explore</div>
+      <div class="footer-links">
+        <a href="#home">Home</a>
+        <a href="#movies">Movies</a>
+        <a href="#heroes">Heroes</a>
+        <a href="#survey">Survey</a>
+      </div>
+    </div>
+
+    <div>
+      <div class="footer-title">Universe</div>
+      <div class="footer-links">
+        <a href="#timeline">Timeline</a>
+        <a href="#favorites">Favorites</a>
+        <a href="#about">About</a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer-bottom">
+    <span>Fan-made educational project. Not affiliated with Marvel Entertainment.</span>
+    <span>© <span id="currentYear"></span> MARVEL COSMOS</span>
+  </div>
+</footer>
+
+<!-- =========================================================
+     MOVIE MODAL
+     ========================================================= -->
+<div
+  id="movieModal"
+  class="modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="movieModalTitle"
+>
+  <div class="modal-dialog">
+    <button
+      class="modal-close"
+      type="button"
+      data-close-modal
+      aria-label="Close movie details"
+    >×</button>
+
+    <div id="movieModalContent" class="modal-content"></div>
+  </div>
+</div>
+
+<!-- =========================================================
+     HERO MODAL
+     ========================================================= -->
+<div
+  id="heroModal"
+  class="modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="heroModalTitle"
+>
+  <div class="modal-dialog">
+    <button
+      class="modal-close"
+      type="button"
+      data-close-modal
+      aria-label="Close hero details"
+    >×</button>
+
+    <div id="heroModalContent" class="modal-content"></div>
+  </div>
+</div>
+
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   MARVEL COSMOS — COMPLETE JAVASCRIPT
+   ========================================================= */
+
+/* ---------- IMAGE HELPERS ---------- */
+
+const fallbackImage = (label = "MARVEL COSMOS") => {
+  const safe = String(label).replace(/[<>&"]/g, "");
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="800" height="1200" viewBox="0 0 800 1200">
+      <defs>
+        <radialGradient id="bg" cx="50%" cy="25%" r="80%">
+          <stop offset="0%" stop-color="#6d28d9"/>
+          <stop offset="38%" stop-color="#3b0a6f"/>
+          <stop offset="72%" stop-color="#11002b"/>
+          <stop offset="100%" stop-color="#050008"/>
+        </radialGradient>
+        <linearGradient id="text" x1="0" x2="1">
+          <stop stop-color="#ffffff"/>
+          <stop offset=".5" stop-color="#e879f9"/>
+          <stop offset="1" stop-color="#8b5cf6"/>
+        </linearGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="14" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
+      <rect width="800" height="1200" fill="url(#bg)"/>
+      <circle cx="400" cy="430" r="220" fill="none" stroke="#e879f9" stroke-opacity=".22" stroke-width="3"/>
+      <circle cx="400" cy="430" r="150" fill="#090014" fill-opacity=".55" stroke="#8b5cf6" stroke-opacity=".4"/>
+      <path d="M80 780 Q400 550 720 780" fill="none" stroke="#e879f9" stroke-opacity=".15" stroke-width="4"/>
+      <circle cx="110" cy="160" r="3" fill="#fff"/>
+      <circle cx="690" cy="200" r="4" fill="#e879f9"/>
+      <circle cx="600" cy="105" r="2" fill="#fff"/>
+      <circle cx="180" cy="620" r="2" fill="#fff"/>
+      <circle cx="700" cy="600" r="2" fill="#fff"/>
+      <text x="400" y="430" text-anchor="middle" dominant-baseline="middle"
+            font-family="Arial,sans-serif" font-size="52" font-weight="900"
+            fill="url(#text)" filter="url(#glow)">MARVEL</text>
+      <text x="400" y="490" text-anchor="middle"
+            font-family="Arial,sans-serif" font-size="30" font-weight="700"
+            fill="#ffffff">COSMOS</text>
+      <text x="400" y="980" text-anchor="middle"
+            font-family="Arial,sans-serif" font-size="27" font-weight="700"
+            fill="#ffffff">${safe}</text>
+      <text x="400" y="1030" text-anchor="middle"
+            font-family="Arial,sans-serif" font-size="16"
+            fill="#d8ccef">COSMIC ARCHIVE</text>
+    </svg>
+  `;
+
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+};
+
+function handleImageError(event) {
+  const img = event.currentTarget;
+  if (img.dataset.fallbackApplied === "true") return;
+  img.dataset.fallbackApplied = "true";
+  img.src = fallbackImage(img.alt || "MARVEL COSMOS");
+}
+
+/* ---------- SAFE STORAGE ---------- */
+
+function readStorage(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return fallback;
+    return JSON.parse(raw);
+  } catch (error) {
+    console.warn("Storage read error:", key, error);
+    return fallback;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (error) {
+    console.warn("Storage write error:", key, error);
+    showToast("Browser storage is unavailable.", "error");
+    return false;
+  }
+}
+
+/* ---------- DATA ---------- */
+
+/*
+  Movie images use TMDB image URLs. If an image is unavailable,
+  handleImageError() automatically creates a cosmic SVG fallback.
+*/
+const poster = path =>
+  path
+    ? `https://image.tmdb.org/t/p/w780${path}`
+    : fallbackImage("MARVEL COSMOS");
+
+const movies = [
+  {
+    id:"iron-man",
+    title:"Iron Man",
+    year:2008,
+    phase:"Phase 1",
+    category:"Iron Man",
+    genre:"Action • Sci-Fi",
+    rating:7.9,
+    poster:poster("/78lPtwv72eTNqFW9COBYI0dWDJa.jpg"),
+    director:"Jon Favreau",
+    runtime:"126 min",
+    characters:["Tony Stark","Pepper Potts","James Rhodes","Obadiah Stane"],
+    description:"Billionaire industrialist Tony Stark builds an armored suit and becomes a new kind of hero.",
+    trailer:"https://www.youtube.com/results?search_query=Iron+Man+2008+official+trailer"
+  },
+  {
+    id:"incredible-hulk",
+    title:"The Incredible Hulk",
+    year:2008,
+    phase:"Phase 1",
+    category:"Other Marvel",
+    genre:"Action • Sci-Fi",
+    rating:6.6,
+    poster:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/gKzYx79y0AQTL4UAk1cBQJ3nvrm.jpg"),
+    director:"Louis Leterrier",
+    runtime:"112 min",
+    characters:["Bruce Banner","Betty Ross","Emil Blonsky","Samuel Sterns"],
+    description:"Bruce Banner searches for a cure while the destructive Hulk inside him draws dangerous attention.",
+    trailer:"https://www.youtube.com/results?search_query=The+Incredible+Hulk+2008+official+trailer"
+  },
+  {
+    id:"iron-man-2",
+    title:"Iron Man 2",
+    year:2010,
+    phase:"Phase 1",
+    category:"Iron Man",
+    genre:"Action • Sci-Fi",
+    rating:6.9,
+    poster: poster("https://media.themoviedb.org/t/p/w220_and_h330_face/8qBJTbOiEzlhUQXxHpOOnGnyEzP.jpg"),
+    director:"Jon Favreau",
+    runtime:"124 min",
+    characters:["Tony Stark","Pepper Potts","Natasha Romanoff","Ivan Vanko"],
+    description:"Tony faces pressure from governments, rivals and a dangerous enemy while the Iron Man legacy expands.",
+    trailer:"https://www.youtube.com/results?search_query=Iron+Man+2+official+trailer"
+  },
+  {
+    id:"thor",
+    title:"Thor",
+    year:2011,
+    phase:"Phase 1",
+    category:"Thor",
+    genre:"Action • Fantasy",
+    rating:7.0,
+    poster:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/3ehXp4o59kJmY1iJHdszBReX2ru.jpg"),
+    director:"Kenneth Branagh",
+    runtime:"114 min",
+    characters:["Thor","Loki","Jane Foster","Odin"],
+    description:"A proud Asgardian prince is cast out to Earth and learns what it truly means to wield power.",
+    trailer:"https://www.youtube.com/results?search_query=Thor+2011+official+trailer"
+  },
+  {
+    id:"captain-america-first-avenger",
+    title:"Captain America: The First Avenger",
+    year:2011,
+    phase:"Phase 1",
+    category:"Captain America",
+    genre:"Action • War",
+    rating:6.9,
+    poster:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/8zgUetzgEqHUlpVdIhtEFIxftoL.jpg"),
+    director:"Joe Johnston",
+    runtime:"124 min",
+    characters:["Steve Rogers","Peggy Carter","Bucky Barnes","Red Skull"],
+    description:"A determined young soldier becomes a symbol of hope during World War II.",
+    trailer:"https://www.youtube.com/results?search_query=Captain+America+The+First+Avenger+official+trailer"
+  },
+  {
+    id:"the-avengers",
+    title:"The Avengers",
+    year:2012,
+    phase:"Phase 1",
+    category:"Avengers",
+    genre:"Action • Team-up",
+    rating:8.0,
+    poster:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/3ND0OSYvVW2qG0YHUp43Di80d93.jpg"),
+    director:"Joss Whedon",
+    runtime:"143 min",
+    characters:["Iron Man","Captain America","Thor","Hulk","Black Widow","Hawkeye","Loki"],
+    description:"Earth's mightiest heroes must overcome their differences and unite against an extraterrestrial invasion.",
+    trailer:"https://www.youtube.com/results?search_query=The+Avengers+2012+official+trailer"
+  },
+  {
+    id:"iron-man-3",
+    title:"Iron Man 3",
+    year:2013,
+    phase:"Phase 2",
+    category:"Iron Man",
+    genre:"Action • Comedy",
+    rating:7.1,
+    poster:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/fBZBDOw7JvwaRfiro1PU0dBKlsp.jpg"),
+    director:"Shane Black",
+    runtime:"130 min",
+    characters:["Tony Stark","Pepper Potts","Aldrich Killian","Maya Hansen"],
+    description:"Tony Stark faces a powerful enemy while confronting the consequences of his own fears.",
+    trailer:"https://www.youtube.com/results?search_query=Iron+Man+3+official+trailer"
+  },
+  {
+    id:"thor-dark-world",
+    title:"Thor: The Dark World",
+    year:2013,
+    phase:"Phase 2",
+    category:"Thor",
+    genre:"Action • Fantasy",
+    rating:6.7,
+    poster:poster("https://media.themoviedb.org/t/p/w533_and_h300_face/5QEOy0QEpad9QsXeMxuGHPXMale.jpg"),
+    director:"Alan Taylor",
+    runtime:"112 min",
+    characters:["Thor","Loki","Jane Foster","Malekith"],
+    description:"Thor battles an ancient cosmic enemy seeking to plunge the universe into eternal darkness.",
+    trailer:"https://www.youtube.com/results?search_query=Thor+The+Dark+World+official+trailer"
+  },
+  {
+    id:"winter-soldier",
+    title:"Captain America: The Winter Soldier",
+    year:2014,
+    phase:"Phase 2",
+    category:"Captain America",
+    genre:"Action • Thriller",
+    rating:7.7,
+    poster:poster("/tVFRpFw3xTedgPGqxW0AOI8Qhh0.jpg"),
+    director:"Anthony Russo & Joe Russo",
+    runtime:"136 min",
+    characters:["Steve Rogers","Natasha Romanoff","Sam Wilson","Bucky Barnes"],
+    description:"Captain America uncovers a conspiracy inside S.H.I.E.L.D. while facing a ghost from his past.",
+    trailer:"https://www.youtube.com/results?search_query=Captain+America+Winter+Soldier+official+trailer"
+  },
+  {
+    id:"guardians",
+    title:"Guardians of the Galaxy",
+    year:2014,
+    phase:"Phase 2",
+    category:"Guardians",
+    genre:"Action • Comedy • Cosmic",
+    rating:8.0,
+    poster:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/uVCHrNAbXxjWAAzZZASeD4okKcV.jpg"),
+    director:"James Gunn",
+    runtime:"121 min",
+    characters:["Peter Quill","Gamora","Rocket","Groot","Drax"],
+    description:"A group of cosmic misfits reluctantly joins forces to protect the galaxy from a powerful threat.",
+    trailer:"https://www.youtube.com/results?search_query=Guardians+of+the+Galaxy+2014+official+trailer"
+  },
+  {
+    id:"age-of-ultron",
+    title:"Avengers: Age of Ultron",
+    year:2015,
+    phase:"Phase 2",
+    category:"Avengers",
+    genre:"Action • Team-up",
+    rating:7.3,
+    poster:poster("/4ssDuvEDkSArWEdyBl2X5EHvYKU.jpg"),
+    director:"Joss Whedon",
+    runtime:"141 min",
+    characters:["Iron Man","Captain America","Thor","Black Widow","Hulk","Ultron"],
+    description:"The Avengers create an artificial intelligence that becomes a catastrophic threat to humanity.",
+    trailer:"https://www.youtube.com/results?search_query=Avengers+Age+of+Ultron+official+trailer"
+  },
+  {
+    id:"ant-man",
+    title:"Ant-Man",
+    year:2015,
+    phase:"Phase 2",
+    category:"Other Marvel",
+    genre:"Action • Comedy",
+    rating:7.2,
+    poster:poster("https://media.themoviedb.org/t/p/w300_and_h450_face/9llE4J9sVv8qsvfVGkpugiPTxUV.jpg"),
+    director:"Peyton Reed",
+    runtime:"117 min",
+    characters:["Scott Lang","Hope van Dyne","Hank Pym","Darren Cross"],
+    description:"A thief receives a high-tech suit that allows him to shrink in size while increasing his strength.",
+    trailer:"https://www.youtube.com/results?search_query=Ant-Man+2015+official+trailer"
+  },
+  {
+    id:"civil-war",
+    title:"Captain America: Civil War",
+    year:2016,
+    phase:"Phase 3",
+    category:"Captain America",
+    genre:"Action • Team-up",
+    rating:7.8,
+    poster:poster("https://media.themoviedb.org/t/p/w300_and_h450_face/rAGiXaUfPzY7CDEyNKUofk3Kw2e.jpg"),
+    director:"Anthony Russo & Joe Russo",
+    runtime:"147 min",
+    characters:["Captain America","Iron Man","Black Panther","Spider-Man","Bucky Barnes"],
+    description:"The Avengers fracture over government oversight, putting former allies on opposite sides.",
+    trailer:"https://www.youtube.com/results?search_query=Captain+America+Civil+War+official+trailer"
+  },
+  {
+    id:"doctor-strange",
+    title:"Doctor Strange",
+    year:2016,
+    phase:"Phase 3",
+    category:"Other Marvel",
+    genre:"Mystic • Sci-Fi",
+    rating:7.5,
+    poster:poster("https://media.themoviedb.org/t/p/w300_and_h450_face/7wZ7mx7tY5SgflQKuJmQvwu3wGm.jpg"),
+    director:"Scott Derrickson",
+    runtime:"115 min",
+    characters:["Stephen Strange","Wong","Christine Palmer","Dormammu"],
+    description:"A brilliant surgeon discovers the mystic arts and becomes Earth's defender against supernatural threats.",
+    trailer:"https://www.youtube.com/results?search_query=Doctor+Strange+2016+official+trailer"
+  },
+  {
+    id:"guardians-2",
+    title:"Guardians of the Galaxy Vol. 2",
+    year:2017,
+    phase:"Phase 3",
+    category:"Guardians",
+    genre:"Action • Comedy • Cosmic",
+    rating:7.6,
+    poster:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/sukQ7DXNJ51kiURZUnRbQmyCO8P.jpg"),
+    director:"James Gunn",
+    runtime:"136 min",
+    characters:["Peter Quill","Gamora","Rocket","Groot","Yondu","Ego"],
+    description:"The Guardians uncover secrets about Peter Quill's parentage while navigating new cosmic dangers.",
+    trailer:"https://www.youtube.com/results?search_query=Guardians+of+the+Galaxy+Vol+2+official+trailer"
+  },
+  {
+    id:"spider-man-homecoming",
+    title:"Spider-Man: Homecoming",
+    year:2017,
+    phase:"Phase 3",
+    category:"Spider-Man",
+    genre:"Action • Comedy",
+    rating:7.4,
+    poster:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/6KX8WLPt54JkZmfs8K27BWA6wyP.jpg"),
+    director:"Jon Watts",
+    runtime:"133 min",
+    characters:["Peter Parker","Tony Stark","Michelle Jones","Adrian Toomes"],
+    description:"A young Spider-Man balances high school life with the responsibilities of becoming a hero.",
+    trailer:"https://www.youtube.com/results?search_query=Spider-Man+Homecoming+official+trailer"
+  },
+  {
+    id:"thor-ragnarok",
+    title:"Thor: Ragnarok",
+    year:2017,
+    phase:"Phase 3",
+    category:"Thor",
+    genre:"Action • Comedy • Cosmic",
+    rating:7.9,
+    poster:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/lJSu88sQ5N4BEgsj4pcCdzDVsU6.jpg"),
+    director:"Taika Waititi",
+    runtime:"130 min",
+    characters:["Thor","Loki","Hulk","Valkyrie","Hela"],
+    description:"Thor must escape an alien world and stop the destruction of Asgard.",
+    trailer:"https://www.youtube.com/results?search_query=Thor+Ragnarok+official+trailer"
+  },
+  {
+    id:"black-panther",
+    title:"Black Panther",
+    year:2018,
+    phase:"Phase 3",
+    category:"Other Marvel",
+    genre:"Action • Drama",
+    rating:7.3,
+    poster:poster("/uxzzxijgPIY7slzFvMotPv8wjKA.jpg"),
+    director:"Ryan Coogler",
+    runtime:"134 min",
+    characters:["T'Challa","Shuri","Okoye","Erik Killmonger"],
+    description:"T'Challa returns home to Wakanda and must protect his nation from a powerful challenger.",
+    trailer:"https://www.youtube.com/results?search_query=Black+Panther+2018+official+trailer"
+  },
+  {
+    id:"infinity-war",
+    title:"Avengers: Infinity War",
+    year:2018,
+    phase:"Phase 3",
+    category:"Avengers",
+    genre:"Action • Team-up • Cosmic",
+    rating:8.4,
+    poster:poster("/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg"),
+    director:"Anthony Russo & Joe Russo",
+    runtime:"149 min",
+    characters:["Iron Man","Captain America","Thor","Thanos","Doctor Strange","Spider-Man"],
+    description:"The Avengers and their allies confront Thanos as he seeks the Infinity Stones.",
+    trailer:"https://www.youtube.com/results?search_query=Avengers+Infinity+War+official+trailer"
+  },
+  {
+    id:"ant-man-wasp",
+    title:"Ant-Man and the Wasp",
+    year:2018,
+    phase:"Phase 3",
+    category:"Other Marvel",
+    genre:"Action • Comedy",
+    rating:7.0,
+    poster:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/3Z8b9FBUKdxi0Kqm4Bs0y8djCiw.jpg"),
+    director:"Peyton Reed",
+    runtime:"118 min",
+    characters:["Scott Lang","Hope van Dyne","Hank Pym","Janet van Dyne"],
+    description:"Scott Lang joins Hope van Dyne on a mission into the mysterious Quantum Realm.",
+    trailer:"https://www.youtube.com/results?search_query=Ant-Man+and+the+Wasp+official+trailer"
+  },
+  {
+    id:"captain-marvel",
+    title:"Captain Marvel",
+    year:2019,
+    phase:"Phase 3",
+    category:"Other Marvel",
+    genre:"Action • Sci-Fi • Cosmic",
+    rating:6.8,
+    poster:poster("/AtsgWhDnHTq68L0lLsUrCnM7TjG.jpg"),
+    director:"Anna Boden & Ryan Fleck",
+    runtime:"123 min",
+    characters:["Carol Danvers","Nick Fury","Yon-Rogg","Talos"],
+    description:"Carol Danvers becomes one of the universe's most powerful heroes while uncovering her past.",
+    trailer:"https://www.youtube.com/results?search_query=Captain+Marvel+official+trailer"
+  },
+  {
+    id:"endgame",
+    title:"Avengers: Endgame",
+    year:2019,
+    phase:"Phase 3",
+    category:"Avengers",
+    genre:"Action • Team-up • Sci-Fi",
+    rating:8.4,
+    poster:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/fTFRY6RJTpwkrYybwj4Wdf5nfgn.jpg/or06FN3Dka5tukK1aTz4p3v.jpg"),
+    director:"Anthony Russo & Joe Russo",
+    runtime:"181 min",
+    characters:["Iron Man","Captain America","Thor","Black Widow","Hulk","Thanos"],
+    description:"The surviving Avengers assemble for one final mission to reverse the devastating consequences of the Snap.",
+    trailer:"https://www.youtube.com/results?search_query=Avengers+Endgame+official+trailer"
+  },
+  {
+    id:"far-from-home",
+    title:"Spider-Man: Far From Home",
+    year:2019,
+    phase:"Phase 3",
+    category:"Spider-Man",
+    genre:"Action • Comedy",
+    rating:7.4,
+    poster:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/9FkewgPxlMPjgKhFN7LaRJEqmCI.jpg"),
+    director:"Jon Watts",
+    runtime:"129 min",
+    characters:["Peter Parker","Mysterio","MJ","Nick Fury"],
+    description:"Peter Parker travels across Europe but is pulled into a new crisis involving mysterious elemental creatures.",
+    trailer:"https://www.youtube.com/results?search_query=Spider-Man+Far+From+Home+official+trailer"
+  },
+  {
+    id:"black-widow",
+    title:"Black Widow",
+    year:2021,
+    phase:"Phase 4",
+    category:"Other Marvel",
+    genre:"Action • Spy",
+    rating:6.6,
+    poster:poster("https://media.themoviedb.org/t/p/w300_and_h450_face/qAZ0pzat24kLdO3o8ejmbLxyOac.jpg"),
+    director:"Cate Shortland",
+    runtime:"134 min",
+    characters:["Natasha Romanoff","Yelena Belova","Red Guardian","Taskmaster"],
+    description:"Natasha confronts her past and reunites with the family she left behind.",
+    trailer:"https://www.youtube.com/results?search_query=Black+Widow+2021+official+trailer"
+  },
+  {
+    id:"shang-chi",
+    title:"Shang-Chi and the Legend of the Ten Rings",
+    year:2021,
+    phase:"Phase 4",
+    category:"Other Marvel",
+    genre:"Action • Fantasy",
+    rating:7.3,
+    poster:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/tgmPkcBvqei6uBzyF3S1iI8Y4Hu.jpg"),
+    director:"Destin Daniel Cretton",
+    runtime:"132 min",
+    characters:["Shang-Chi","Katy Chen","Wenwu","Xialing"],
+    description:"Shang-Chi confronts his family legacy and the mysterious power of the Ten Rings.",
+    trailer:"https://www.youtube.com/results?search_query=Shang-Chi+official+trailer"
+  },
+  {
+    id:"eternals",
+    title:"Eternals",
+    year:2021,
+    phase:"Phase 4",
+    category:"Other Marvel",
+    genre:"Action • Cosmic",
+    rating:6.3,
+    poster:poster("https://media.themoviedb.org/t/p/w300_and_h450_face/fBJ5ZjFJ6IHQWz90SsW80PizVlF.jpg"),
+    director:"Chloé Zhao",
+    runtime:"156 min",
+    characters:["Sersi","Ikaris","Thena","Kingo","Gilgamesh"],
+    description:"Ancient cosmic beings reunite after thousands of years to protect humanity from a hidden threat.",
+    trailer:"https://www.youtube.com/results?search_query=Eternals+2021+official+trailer"
+  },
+  {
+    id:"no-way-home",
+    title:"Spider-Man: No Way Home",
+    year:2021,
+    phase:"Phase 4",
+    category:"Spider-Man",
+    genre:"Action • Multiverse",
+    rating:8.2,
+    poster:poster("https://media.themoviedb.org/t/p/w533_and_h300_face/14QbnygCuTO0vl7CAFmPf1fgZfV.jpg"),
+    director:"Jon Watts",
+    runtime:"148 min",
+    characters:["Peter Parker","Doctor Strange","MJ","Green Goblin","Doctor Octopus"],
+    description:"Peter's identity crisis tears open the multiverse and brings dangerous visitors from other worlds.",
+    trailer:"https://www.youtube.com/results?search_query=Spider-Man+No+Way+Home+official+trailer"
+  },
+  {
+    id:"multiverse-madness",
+    title:"Doctor Strange in the Multiverse of Madness",
+    year:2022,
+    phase:"Phase 4",
+    category:"Other Marvel",
+    genre:"Mystic • Multiverse",
+    rating:6.9,
+    poster:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/grprHbxEiCl2SkFWFAciDSQhp0b.jpg"),
+    director:"Sam Raimi",
+    runtime:"126 min",
+    characters:["Doctor Strange","Wanda Maximoff","America Chavez","Wong"],
+    description:"Doctor Strange journeys across alternate realities while facing a powerful multiversal threat.",
+    trailer:"https://www.youtube.com/results?search_query=Doctor+Strange+Multiverse+of+Madness+official+trailer"
+  },
+  {
+    id:"thor-love-thunder",
+    title:"Thor: Love and Thunder",
+    year:2022,
+    phase:"Phase 4",
+    category:"Thor",
+    genre:"Action • Comedy • Cosmic",
+    rating:6.2,
+    poster:poster("https://media.themoviedb.org/t/p/w300_and_h450_face/pIkRyD18kl4FhoCNQuWxWu5cBLM.jpg"),
+    director:"Taika Waititi",
+    runtime:"118 min",
+    characters:["Thor","Jane Foster","Valkyrie","Gorr"],
+    description:"Thor faces a galactic killer while confronting an unexpected return from his past.",
+    trailer:"https://www.youtube.com/results?search_query=Thor+Love+and+Thunder+official+trailer"
+  },
+  {
+    id:"wakanda-forever",
+    title:"Black Panther: Wakanda Forever",
+    year:2022,
+    phase:"Phase 4",
+    category:"Other Marvel",
+    genre:"Action • Drama",
+    rating:6.7,
+    poster:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/kR18Nbi3dFgXkNFmFEuLRJDLRMc.jpg"),
+    director:"Ryan Coogler",
+    runtime:"161 min",
+    characters:["Shuri","Okoye","Nakia","Namor","Ramonda"],
+    description:"Wakanda mourns its king while defending the nation against a powerful new civilization.",
+    trailer:"https://www.youtube.com/results?search_query=Black+Panther+Wakanda+Forever+official+trailer"
+  },
+  {
+    id:"guardians-3",
+    title:"Guardians of the Galaxy Vol. 3",
+    year:2023,
+    phase:"Phase 5",
+    category:"Guardians",
+    genre:"Action • Comedy • Cosmic",
+    rating:7.9,
+    poster:poster("/r2J02Z2OpNTctfOSN1Ydgii51I3.jpg"),
+    director:"James Gunn",
+    runtime:"150 min",
+    characters:["Rocket","Peter Quill","Gamora","Groot","Drax","Nebula"],
+    description:"The Guardians embark on a dangerous mission to save Rocket and confront the High Evolutionary.",
+    trailer:"https://www.youtube.com/results?search_query=Guardians+of+the+Galaxy+Vol+3+official+trailer"
+  },
+  {
+    id:"the-marvels",
+    title:"The Marvels",
+    year:2023,
+    phase:"Phase 5",
+    category:"Other Marvel",
+    genre:"Action • Cosmic",
+    rating:5.5,
+    poster:poster("https://media.themoviedb.org/t/p/w300_and_h450_face/9GBhzXMFjgcZ3FdR9w3bUMMTps5.jpg"),
+    director:"Nia DaCosta",
+    runtime:"105 min",
+    characters:["Carol Danvers","Kamala Khan","Monica Rambeau","Nick Fury"],
+    description:"Three heroes become mysteriously linked and must learn to work together to stop a cosmic threat.",
+    trailer:"https://www.youtube.com/results?search_query=The+Marvels+official+trailer"
+  },
+  {
+    id:"deadpool-wolverine",
+    title:"Deadpool & Wolverine",
+    year:2024,
+    phase:"Phase 5",
+    category:"Deadpool",
+    genre:"Action • Comedy • Multiverse",
+    rating:7.6,
+    poster:poster("https://media.themoviedb.org/t/p/w500_and_h282_face/5wzKSvvAREZjdMH0bRF8QBKKDbE.jpg"),
+    director:"Shawn Levy",
+    runtime:"128 min",
+    characters:["Deadpool","Wolverine","Vanessa","Cassandra Nova"],
+    description:"An irreverent mercenary and a legendary mutant are pulled into a chaotic multiversal mission.",
+    trailer:"https://www.youtube.com/results?search_query=Deadpool+and+Wolverine+official+trailer"
+  }
+];
+
+const heroes = [
+  {
+    id:"iron-man",
+    name:"Iron Man",
+    realName:"Tony Stark",
+    category:"Avengers",
+    image:poster("https://media.themoviedb.org/t/p/w500_and_h282_face/yjSVhK0HuCcbK7jfoH2HLKyeANc.jpg"),
+    powers:"Powered armor, genius intellect",
+    team:"Avengers",
+    firstAppearance:"Tales of Suspense #39",
+    origin:"Tony Stark was a brilliant inventor and industrialist who transformed his life after surviving captivity.",
+    abilities:"Engineering, tactical analysis, artificial intelligence, advanced combat strategy.",
+    weapons:"Iron Man armor, repulsors, unibeam, nanotech systems.",
+    relationships:"Pepper Potts, James Rhodes, Peter Parker, Happy Hogan.",
+    quote:"Sometimes you gotta run before you can walk.",
+    movies:["Iron Man","Iron Man 2","The Avengers","Iron Man 3","Avengers: Age of Ultron","Captain America: Civil War","Avengers: Infinity War","Avengers: Endgame"],
+    facts:["Created one of the most recognizable superhero armor designs.","Founded and funded multiple technological initiatives.","His armor evolved from a crude prototype into advanced nanotechnology."],
+    description:"A technological genius whose armor became one of the defining symbols of the Avengers."
+  },
+  {
+    id:"spider-man",
+    name:"Spider-Man",
+    realName:"Peter Parker",
+    category:"Street-Level",
+    image:poster("https://media.themoviedb.org/t/p/w500_and_h282_face/iyKgGrlj1spyGQHao8C3CsDdPOR.jpg"),
+    powers:"Spider-sense, super strength, agility",
+    team:"Avengers / Young Avengers",
+    firstAppearance:"Amazing Fantasy #15",
+    origin:"Peter Parker gained spider-like abilities after being bitten by a genetically altered spider.",
+    abilities:"Wall-crawling, enhanced reflexes, acrobatics, scientific intelligence.",
+    weapons:"Web-shooters and specialized web formulas.",
+    relationships:"Aunt May, MJ, Ned Leeds, Tony Stark.",
+    quote:"With great power comes great responsibility.",
+    movies:["Captain America: Civil War","Spider-Man: Homecoming","Avengers: Infinity War","Avengers: Endgame","Spider-Man: Far From Home","Spider-Man: No Way Home"],
+    facts:["Created by Stan Lee and Steve Ditko.","One of Marvel's most famous teen heroes.","Uses science as heavily as superpowers."],
+    description:"A brilliant young hero balancing extraordinary responsibility with everyday life."
+  },
+  {
+    id:"captain-america",
+    name:"Captain America",
+    realName:"Steve Rogers",
+    category:"Avengers",
+    image:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/sMnMyBhzd7XCnO52oDg26Rwbtit.jpg"),
+    powers:"Super soldier physiology",
+    team:"Avengers",
+    firstAppearance:"Captain America Comics #1",
+    origin:"A physically weak but courageous volunteer was transformed by the Super-Soldier Serum.",
+    abilities:"Enhanced strength, speed, reflexes, leadership and combat mastery.",
+    weapons:"Vibranium shield.",
+    relationships:"Bucky Barnes, Peggy Carter, Sam Wilson.",
+    quote:"I can do this all day.",
+    movies:["Captain America: The First Avenger","The Avengers","The Winter Soldier","Avengers: Age of Ultron","Captain America: Civil War","Avengers: Infinity War","Avengers: Endgame"],
+    facts:["Became a symbol of courage and perseverance.","Master strategist and battlefield leader.","Passed his shield to Sam Wilson."],
+    description:"The ultimate super soldier and one of Earth's most trusted leaders."
+  },
+  {
+    id:"thor",
+    name:"Thor",
+    realName:"Thor Odinson",
+    category:"Avengers",
+    image:poster("https://media.themoviedb.org/t/p/w533_and_h300_face/wBzMnQ01R9w58W6ucltdYfOyP4j.jpg"),
+    powers:"Godlike strength, lightning",
+    team:"Avengers",
+    firstAppearance:"Journey into Mystery #83",
+    origin:"Thor is an Asgardian prince whose journey taught him humility, responsibility and leadership.",
+    abilities:"Superhuman strength, durability, flight-like movement, weather manipulation.",
+    weapons:"Mjolnir, Stormbreaker.",
+    relationships:"Loki, Jane Foster, Valkyrie, Odin.",
+    quote:"Whosoever holds this hammer, if they be worthy...",
+    movies:["Thor","The Avengers","Thor: The Dark World","Avengers: Age of Ultron","Thor: Ragnarok","Avengers: Infinity War","Avengers: Endgame","Thor: Love and Thunder"],
+    facts:["Wields enchanted weapons tied to worthiness.","Can summon and channel cosmic lightning.","His relationship with Loki is central to his story."],
+    description:"The thunder god of Asgard and a legendary member of the Avengers."
+  },
+  {
+    id:"hulk",
+    name:"Hulk",
+    realName:"Bruce Banner",
+    category:"Avengers",
+    image:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/2nITJdGbFKheLUk86AUFUAJfjKt.jpg"),
+    powers:"Extreme strength, regeneration",
+    team:"Avengers",
+    firstAppearance:"The Incredible Hulk #1",
+    origin:"Gamma radiation transformed scientist Bruce Banner into the Hulk.",
+    abilities:"Massive strength, durability, regeneration, increasingly powerful rage.",
+    weapons:"None; his body is the weapon.",
+    relationships:"Betty Ross, Natasha Romanoff, Tony Stark.",
+    quote:"Hulk smash!",
+    movies:["The Avengers","Avengers: Age of Ultron","Thor: Ragnarok","Avengers: Infinity War","Avengers: Endgame"],
+    facts:["His strength is often portrayed as increasing with anger.","Bruce Banner is an accomplished scientist.","Professor Hulk combines Banner's intelligence with Hulk's physical power."],
+    description:"A gamma-powered hero whose incredible strength is matched by Bruce Banner's scientific mind."
+  },
+  {
+    id:"black-widow",
+    name:"Black Widow",
+    realName:"Natasha Romanoff",
+    category:"Avengers",
+    image:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/rFBHD0499vOYqH0yHc7R843ErXP.jpg"),
+    powers:"Elite espionage and combat",
+    team:"Avengers",
+    firstAppearance:"Tales of Suspense #52",
+    origin:"Natasha became an elite operative through the Red Room before choosing a heroic path.",
+    abilities:"Espionage, martial arts, infiltration, marksmanship and tactical planning.",
+    weapons:"Widow's Bite, batons, firearms and gadgets.",
+    relationships:"Clint Barton, Steve Rogers, Yelena Belova, Bruce Banner.",
+    quote:"At some point, we all have to choose between what the world wants you to be and who you are.",
+    movies:["Iron Man 2","The Avengers","Captain America: The Winter Soldier","Avengers: Age of Ultron","Captain America: Civil War","Avengers: Infinity War","Avengers: Endgame","Black Widow"],
+    facts:["One of the Avengers' strongest intelligence specialists.","Uses skill rather than superhuman powers.","Her sacrifice helped secure the Soul Stone."],
+    description:"A master spy and elite fighter who became one of Earth's greatest heroes."
+  },
+  {
+    id:"hawkeye",
+    name:"Hawkeye",
+    realName:"Clint Barton",
+    category:"Avengers",
+    image:poster("/z3x8v1Y.jpg"),
+    powers:"https://media.themoviedb.org/t/p/w220_and_h330_face/my9pjidtubqtg8iqiaeO974rbMS.jpg",
+    team:"Avengers",
+    firstAppearance:"Tales of Suspense #57",
+    origin:"Clint Barton became a world-class archer and eventually joined the Avengers.",
+    abilities:"Archery, marksmanship, hand-to-hand combat, tactical thinking.",
+    weapons:"Specialized trick arrows and bow.",
+    relationships:"Laura Barton, Natasha Romanoff, Kate Bishop.",
+    quote:"The city is flying. We're fighting an army of robots. And I have a bow and arrow.",
+    movies:["The Avengers","Avengers: Age of Ultron","Captain America: Civil War","Avengers: Endgame"],
+    facts:["Has no superhuman powers.","Known for trick arrows.","Maintains a grounded perspective among cosmic heroes."],
+    description:"A master archer whose precision and determination make him a vital Avenger."
+  },
+  {
+    id:"doctor-strange",
+    name:"Doctor Strange",
+    realName:"Stephen Strange",
+    category:"Mystic",
+    image:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/iDFkAeK7sszZV9J3k1B6B8lL5Z5.jpg"),
+    powers:"Magic, astral projection, reality manipulation",
+    team:"Masters of the Mystic Arts / Avengers",
+    firstAppearance:"Strange Tales #110",
+    origin:"A brilliant surgeon's career ended after an accident, leading him toward the mystic arts.",
+    abilities:"Spellcasting, dimensional travel, astral projection and magical artifacts.",
+    weapons:"Eye of Agamotto, Cloak of Levitation and mystical relics.",
+    relationships:"Wong, Christine Palmer, Clea.",
+    quote:"We never lose our demons, Mordo. They are only waiting for a chance to rise again.",
+    movies:["Doctor Strange","Thor: Ragnarok","Avengers: Infinity War","Avengers: Endgame","Spider-Man: No Way Home","Doctor Strange in the Multiverse of Madness"],
+    facts:["Master of dimensional magic.","Studies alternate realities.","Serves as a protector against mystical threats."],
+    description:"A master of the mystic arts who protects reality from supernatural and multiversal dangers."
+  },
+  {
+    id:"black-panther",
+    name:"Black Panther",
+    realName:"T'Challa",
+    category:"Avengers",
+    image:poster("/uxzzxijgPIY7slzFvMotPv8wjKA.jpg"),
+    powers:"Enhanced senses, strength and agility",
+    team:"Avengers / Wakanda",
+    firstAppearance:"Fantastic Four #52",
+    origin:"T'Challa is the king and protector of Wakanda, empowered by the Heart-Shaped Herb.",
+    abilities:"Martial arts, tactical leadership, scientific knowledge and enhanced senses.",
+    weapons:"Vibranium suit, claws and advanced Wakandan technology.",
+    relationships:"Shuri, Nakia, Okoye, Ramonda.",
+    quote:"Wakanda forever!",
+    movies:["Captain America: Civil War","Black Panther","Avengers: Infinity War","Avengers: Endgame","Black Panther: Wakanda Forever"],
+    facts:["Wakanda possesses advanced vibranium technology.","T'Challa is both warrior and scientist.","The Black Panther mantle is hereditary and spiritual."],
+    description:"Wakanda's king and protector, combining tradition, technology and warrior skill."
+  },
+  {
+    id:"captain-marvel",
+    name:"Captain Marvel",
+    realName:"Carol Danvers",
+    category:"Cosmic",
+    image:poster("/AtsgWhDnHTq68L0lLsUrCnM7TjG.jpg"),
+    powers:"Cosmic energy, flight, super strength",
+    team:"Avengers",
+    firstAppearance:"Marvel Super-Heroes #13",
+    origin:"Carol Danvers gained extraordinary abilities after an energy explosion involving an alien power source.",
+    abilities:"Flight, energy projection, extreme durability and cosmic awareness.",
+    weapons:"Cosmic energy powers.",
+    relationships:"Maria Rambeau, Monica Rambeau, Nick Fury.",
+    quote:"Higher, further, faster.",
+    movies:["Captain Marvel","Avengers: Infinity War","Avengers: Endgame","The Marvels"],
+    facts:["One of the MCU's strongest heroes.","Operates across different parts of the galaxy.","Has a long history as a military pilot."],
+    description:"A cosmic powerhouse capable of crossing vast distances and confronting interstellar threats."
+  },
+  {
+    id:"scarlet-witch",
+    name:"Scarlet Witch",
+    realName:"Wanda Maximoff",
+    category:"Mystic",
+    image:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/sgCHdBJ1w0vJNUrW1Sq90KEXv9j.jpg"),
+    powers:"Chaos magic, telekinesis, reality manipulation",
+    team:"Avengers",
+    firstAppearance:"X-Men #4",
+    origin:"Wanda's latent abilities were amplified by experiments and later developed into powerful chaos magic.",
+    abilities:"Telekinesis, energy manipulation, mind influence and reality alteration.",
+    weapons:"Chaos magic.",
+    relationships:"Vision, Pietro Maximoff, Doctor Strange.",
+    quote:"You break the rules and become a hero. I do it and I become the enemy.",
+    movies:["Avengers: Age of Ultron","Captain America: Civil War","Avengers: Infinity War","Avengers: Endgame","Doctor Strange in the Multiverse of Madness"],
+    facts:["One of the most powerful reality manipulators.","Her abilities evolved dramatically over time.","Has strong ties to mystical lore."],
+    description:"A reality-bending Avenger whose chaos magic makes her one of the multiverse's most formidable beings."
+  },
+  {
+    id:"vision",
+    name:"Vision",
+    realName:"Vision",
+    category:"Avengers",
+    image:poster("https://media.themoviedb.org/t/p/w500_and_h282_face/spYfzqEGrbipaXG0V73MmIciXOR.jpg"),
+    powers:"Density manipulation, energy projection",
+    team:"Avengers",
+    firstAppearance:"Avengers #57",
+    origin:"Vision emerged from advanced artificial intelligence and the Mind Stone.",
+    abilities:"Flight, phasing, super strength, computational intelligence.",
+    weapons:"Mind Stone energy and density control.",
+    relationships:"Wanda Maximoff, Tony Stark, Ultron.",
+    quote:"A thing isn't beautiful because it lasts.",
+    movies:["Avengers: Age of Ultron","Captain America: Civil War","Avengers: Infinity War","Avengers: Endgame"],
+    facts:["Can phase through solid objects.","Possesses immense computational intelligence.","His connection with Wanda is central to his story."],
+    description:"An artificial being who developed empathy, identity and a heroic purpose."
+  },
+  {
+    id:"ant-man",
+    name:"Ant-Man",
+    realName:"Scott Lang",
+    category:"Avengers",
+    image:poster("https://media.themoviedb.org/t/p/w533_and_h300_face/1K3JmSNUN8OpjYsCjc0Hy0SYxAb.jpg"),
+    powers:"Size manipulation, enhanced strength",
+    team:"Avengers",
+    firstAppearance:"The Avengers #181",
+    origin:"Scott Lang became Ant-Man after taking Hank Pym's technology and choosing to use it for good.",
+    abilities:"Shrinking, giant growth, infiltration and strategic improvisation.",
+    weapons:"Pym particle suit and communication with ants.",
+    relationships:"Hope van Dyne, Cassie Lang, Hank Pym.",
+    quote:"Do you guys just put the word quantum in front of everything?",
+    movies:["Ant-Man","Captain America: Civil War","Ant-Man and the Wasp","Avengers: Endgame"],
+    facts:["Can enter the Quantum Realm.","Uses size changes tactically.","His humor balances the Avengers' more serious personalities."],
+    description:"A thief-turned-hero who uses extraordinary shrinking technology to solve impossible problems."
+  },
+  {
+    id:"wasp",
+    name:"Wasp",
+    realName:"Hope van Dyne",
+    category:"Avengers",
+    image:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/zqXZ8jpg92txpFH0bB3Vic37TTW.jpg"),
+    powers:"Size manipulation, flight",
+    team:"Avengers",
+    firstAppearance:"Tales to Astonish #44",
+    origin:"Hope trained extensively before becoming the next Wasp.",
+    abilities:"Flight, martial arts, shrinking, energy weapon use.",
+    weapons:"Wasp suit and bio-electric blasters.",
+    relationships:"Scott Lang, Hank Pym, Janet van Dyne.",
+    quote:"I can do this.",
+    movies:["Ant-Man","Ant-Man and the Wasp","Avengers: Endgame"],
+    facts:["Combines aerial movement with size-changing combat.","A highly trained fighter.","Partner and equal to Scott Lang."],
+    description:"A precise and highly trained hero who combines shrinking technology with aerial combat."
+  },
+  {
+    id:"star-lord",
+    name:"Star-Lord",
+    realName:"Peter Quill",
+    category:"Guardians",
+    image:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/2DV8RnFjSuunaQpC96gZxL3Ka67.jpg"),
+    powers:"Elite pilot, cosmic combat",
+    team:"Guardians of the Galaxy",
+    firstAppearance:"Marvel Preview #4",
+    origin:"Peter Quill was abducted from Earth as a child and became an intergalactic outlaw and hero.",
+    abilities:"Piloting, leadership, improvisation and weapons expertise.",
+    weapons:"Element Guns and dual blasters.",
+    relationships:"Gamora, Rocket, Groot, Yondu.",
+    quote:"I have a plan.",
+    movies:["Guardians of the Galaxy","Guardians of the Galaxy Vol. 2","Avengers: Infinity War","Avengers: Endgame","Guardians of the Galaxy Vol. 3"],
+    facts:["Leads a team of cosmic misfits.","Uses music as an emotional anchor.","His father was Ego in the MCU."],
+    description:"A legendary space outlaw whose unlikely leadership holds the Guardians together."
+  },
+  {
+    id:"gamora",
+    name:"Gamora",
+    realName:"Gamora",
+    category:"Guardians",
+    image:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/zSrpOnLl7frLn3a6uUK0kUFHlSG.jpg"),
+    powers:"Enhanced strength and combat skill",
+    team:"Guardians of the Galaxy",
+    firstAppearance:"Strange Tales #180",
+    origin:"Raised by Thanos, Gamora became a deadly warrior before rebelling against him.",
+    abilities:"Swordsmanship, acrobatics, tactical combat and survival.",
+    weapons:"Godslayer sword and energy weapons.",
+    relationships:"Peter Quill, Nebula, Thanos.",
+    quote:"I have lived most of my life surrounded by my enemies.",
+    movies:["Guardians of the Galaxy","Guardians of the Galaxy Vol. 2","Avengers: Infinity War","Avengers: Endgame","Guardians of the Galaxy Vol. 3"],
+    facts:["Known as one of the galaxy's deadliest assassins.","Eventually rejected Thanos' ideology.","Has a complicated relationship with Nebula."],
+    description:"A formidable cosmic warrior who chose family and freedom over her dark upbringing."
+  },
+  {
+    id:"groot",
+    name:"Groot",
+    realName:"Groot",
+    category:"Guardians",
+    image:poster("https://media.themoviedb.org/t/p/w500_and_h282_face/e7szNxSvI0RYXoS0gccgAIFnHg3.jpg"),
+    powers:"Regeneration, plant manipulation",
+    team:"Guardians of the Galaxy",
+    firstAppearance:"Tales to Astonish #13",
+    origin:"Groot is an extraterrestrial tree-like being from Planet X.",
+    abilities:"Regeneration, limb manipulation, strength and growth.",
+    weapons:"His own branches and roots.",
+    relationships:"Rocket, Peter Quill, Gamora, Drax.",
+    quote:"I am Groot.",
+    movies:["Guardians of the Galaxy","Guardians of the Galaxy Vol. 2","Avengers: Infinity War","Avengers: Endgame","Guardians of the Galaxy Vol. 3"],
+    facts:["Can regenerate from a small branch.","Has a unique vocabulary understood by his friends.","Different versions of Groot appear across the saga."],
+    description:"A powerful tree-like cosmic hero whose simple words hide a deep emotional bond with the Guardians."
+  },
+  {
+    id:"rocket",
+    name:"Rocket",
+    realName:"Rocket Raccoon",
+    category:"Guardians",
+    image:poster("https://media.themoviedb.org/t/p/w500_and_h282_face/pLrmg6HR2PTydBLGXc1D5ZaGORT.jpg"),
+    powers:"Engineering genius, enhanced agility",
+    team:"Guardians of the Galaxy",
+    firstAppearance:"Marvel Preview #7",
+    origin:"Rocket was genetically altered and experimented upon before escaping and finding a new family.",
+    abilities:"Engineering, weapons design, tactical planning and piloting.",
+    weapons:"Heavy weapons, explosives and custom gadgets.",
+    relationships:"Groot, Peter Quill, Lylla, the Guardians.",
+    quote:"Ain't no thing like me, except me.",
+    movies:["Guardians of the Galaxy","Guardians of the Galaxy Vol. 2","Avengers: Infinity War","Avengers: Endgame","Guardians of the Galaxy Vol. 3"],
+    facts:["Can build weapons from almost anything.","Has one of the Guardians' most emotional origin stories.","His friendship with Groot is iconic."],
+    description:"A genetically altered genius with a sharp tongue, huge heart and unmatched engineering skills."
+  },
+  {
+    id:"daredevil",
+    name:"Daredevil",
+    realName:"Matt Murdock",
+    category:"Street-Level",
+    image:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/94xnYiyzjZe1S13OGQWJWZUMq9P.jpg"),
+    powers:"Radar sense, enhanced senses",
+    team:"Defenders",
+    firstAppearance:"Daredevil #1",
+    origin:"A chemical accident blinded Matt Murdock but heightened his remaining senses.",
+    abilities:"Martial arts, echolocation-like radar sense, legal expertise.",
+    weapons:"Billy clubs and specialized grappling gear.",
+    relationships:"Foggy Nelson, Karen Page, Elektra.",
+    quote:"I'm not seeking penance for what I've done, Father. I'm asking forgiveness for what I'm about to do.",
+    movies:["Marvel Television appearances","The Defenders"],
+    facts:["Works as a lawyer by day.","Protects Hell's Kitchen at night.","Relies heavily on heightened hearing and spatial awareness."],
+    description:"A blind lawyer who becomes a relentless street-level protector after dark."
+  },
+  {
+    id:"wolverine",
+    name:"Wolverine",
+    realName:"Logan",
+    category:"X-Men",
+    image:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/k9ChavSYkr4V6ry0SFxQRO5UJsp.jpg"),
+    powers:"Healing factor, adamantium claws",
+    team:"X-Men",
+    firstAppearance:"The Incredible Hulk #180",
+    origin:"Logan's mysterious past is intertwined with mutant abilities, experimentation and a long life of conflict.",
+    abilities:"Regeneration, heightened senses, animalistic reflexes and combat mastery.",
+    weapons:"Adamantium claws.",
+    relationships:"Jean Grey, Professor X, X-Men.",
+    quote:"I'm the best there is at what I do.",
+    movies:["X-Men films","Deadpool & Wolverine"],
+    facts:["One of Marvel's most famous mutants.","Possesses an extraordinary healing factor.","His skeleton was bonded with adamantium."],
+    description:"A fierce mutant warrior with claws, a healing factor and an unforgettable attitude."
+  },
+  {
+    id:"deadpool",
+    name:"Deadpool",
+    realName:"Wade Wilson",
+    category:"Street-Level",
+    image:poster("https://media.themoviedb.org/t/p/w500_and_h282_face/neo2olCIfuprWShQPdHeSpymg49.jpg"),
+    powers:"Regeneration, enhanced agility",
+    team:"X-Force / Mercenary",
+    firstAppearance:"New Mutants #98",
+    origin:"Wade Wilson underwent an experimental treatment that gave him a powerful healing factor.",
+    abilities:"Regeneration, swordsmanship, marksmanship and improvisation.",
+    weapons:"Katanas, pistols and assorted weapons.",
+    relationships:"Vanessa, Wolverine, Cable.",
+    quote:"Maximum effort!",
+    movies:["Deadpool","Deadpool 2","Deadpool & Wolverine"],
+    facts:["Frequently breaks the fourth wall.","Has an extremely powerful healing factor.","His humor masks considerable trauma."],
+    description:"The irreverent Merc with a Mouth, capable of healing from devastating injuries."
+  },
+  {
+    id:"storm",
+    name:"Storm",
+    realName:"Ororo Munroe",
+    category:"X-Men",
+    image:poster("/q2YQ3Y0.jpg"),
+    powers:"Weather manipulation",
+    team:"X-Men",
+    firstAppearance:"Giant-Size X-Men #1",
+    origin:"Ororo grew from a young thief into one of the world's most powerful mutant leaders.",
+    abilities:"Control over atmospheric conditions, flight and energy manipulation.",
+    weapons:"Weather itself.",
+    relationships:"X-Men, Black Panther, Professor X.",
+    quote:"I am not a goddess. I am a mutant.",
+    movies:["X-Men films"],
+    facts:["Can influence weather across huge areas.","Has served as leader of the X-Men.","Was once queen of Wakanda."],
+    description:"A powerful mutant leader capable of commanding the forces of nature."
+  },
+  {
+    id:"cyclops",
+    name:"Cyclops",
+    realName:"Scott Summers",
+    category:"X-Men",
+    image:poster("/x3Y4Z5.jpg"),
+    powers:"Optic energy blasts",
+    team:"X-Men",
+    firstAppearance:"X-Men #1",
+    origin:"Scott Summers developed powerful optic blasts and became one of Professor Xavier's earliest students.",
+    abilities:"Energy projection, tactical leadership and combat strategy.",
+    weapons:"Ruby-quartz visor.",
+    relationships:"Jean Grey, Professor X, Wolverine.",
+    quote:"To me, my X-Men.",
+    movies:["X-Men films"],
+    facts:["His visor controls his optic blasts.","A major leader of the X-Men.","Has a complicated relationship with Wolverine."],
+    description:"The disciplined field leader of the X-Men, armed with devastating optic force."
+  },
+  {
+    id:"jean-grey",
+    name:"Jean Grey",
+    realName:"Jean Grey",
+    category:"X-Men",
+    image:poster("/j3Y7X2.jpg"),
+    powers:"Telepathy, telekinesis, Phoenix Force",
+    team:"X-Men",
+    firstAppearance:"X-Men #1",
+    origin:"Jean is an extraordinarily powerful mutant whose abilities became connected with the cosmic Phoenix Force.",
+    abilities:"Telepathy, telekinesis, energy manipulation and cosmic power.",
+    weapons:"Psychic abilities.",
+    relationships:"Scott Summers, Wolverine, Professor X.",
+    quote:"I am fire and life incarnate!",
+    movies:["X-Men films"],
+    facts:["One of Marvel's strongest telepaths.","Has a major connection to the Phoenix Force.","A central figure in mutant history."],
+    description:"An immensely powerful telepath and telekinetic whose destiny reaches cosmic scale."
+  },
+  {
+    id:"magneto",
+    name:"Magneto",
+    realName:"Erik Lehnsherr",
+    category:"X-Men",
+    image:poster("/m4G7N2.jpg"),
+    powers:"Magnetism manipulation",
+    team:"Brotherhood / X-Men",
+    firstAppearance:"X-Men #1",
+    origin:"Erik's traumatic experiences shaped his determination to protect mutantkind at any cost.",
+    abilities:"Magnetic field manipulation, levitation, force fields and metal control.",
+    weapons:"Magnetism itself.",
+    relationships:"Professor X, Mystique, Scarlet Witch.",
+    quote:"Peace was never an option.",
+    movies:["X-Men films"],
+    facts:["Can manipulate enormous amounts of metal.","Has a legendary ideological rivalry with Professor X.","Sometimes becomes an ally of the X-Men."],
+    description:"A powerful mutant revolutionary whose beliefs constantly challenge Professor X's vision."
+  },
+  {
+    id:"shang-chi",
+    name:"Shang-Chi",
+    realName:"Shang-Chi",
+    category:"Street-Level",
+    image:poster("https://media.themoviedb.org/t/p/w220_and_h330_face/7dsuIa1PMkhSHqEM3rI5P2jrofa.jpg"),
+    powers:"Master martial artist",
+    team:"Avengers",
+    firstAppearance:"Special Marvel Edition #15",
+    origin:"Shang-Chi was raised and trained by his father before rejecting his violent legacy.",
+    abilities:"Martial arts, acrobatics, weapon mastery and chi manipulation.",
+    weapons:"Ten Rings and martial arts.",
+    relationships:"Katy Chen, Xialing, Wenwu.",
+    quote:"You are a product of all who came before you.",
+    movies:["Shang-Chi and the Legend of the Ten Rings"],
+    facts:["One of Marvel's premier martial artists.","Uses the Ten Rings in combat.","Combines traditional martial arts with cosmic technology."],
+    description:"A disciplined martial artist who rises above his family's dangerous legacy."
+  },
+  {
+    id:"moon-knight",
+    name:"Moon Knight",
+    realName:"Marc Spector",
+    category:"Mystic",
+    image:poster("https://media.themoviedb.org/t/p/w300_and_h450_face/YksR65as1ppF2N48TJAh2PLamX.jpg"),
+    powers:"Enhanced combat, mystical connection",
+    team:"Heroes for Hire / Avengers",
+    firstAppearance:"Werewolf by Night #32",
+    origin:"Marc Spector's identity and connection to the Egyptian moon god Khonshu shape his heroic mission.",
+    abilities:"Combat, detective work, tactical planning and mystical resilience.",
+    weapons:"Crescent darts, armor and staffs.",
+    relationships:"Khonshu, Layla El-Faouly, Steven Grant.",
+    quote:"The mission is never over.",
+    movies:["Moon Knight"],
+    facts:["Has multiple identities.","Connected to Egyptian mythology.","Operates primarily at night."],
+    description:"A mysterious street-level protector whose fractured identity is tied to an ancient moon deity."
+  },
+  {
+    id:"ms-marvel",
+    name:"Ms. Marvel",
+    realName:"Kamala Khan",
+    category:"Cosmic",
+    image:poster("https://media.themoviedb.org/t/p/w533_and_h300_face/feSiISwgEpVzR1v3zv2n2AU4ANJ.jpg"),
+    powers:"Energy constructs, polymorphism",
+    team:"Young Avengers",
+    firstAppearance:"Captain Marvel #14",
+    origin:"Kamala Khan is a Pakistani-American teenager from Jersey City who discovers extraordinary abilities.",
+    abilities:"Stretching, energy projection, giant constructs and enhanced strength.",
+    weapons:"Cosmic energy powers.",
+    relationships:"Carol Danvers, Bruno Carrelli, Monica Rambeau.",
+    quote:"Embiggen!",
+    movies:["The Marvels"],
+    facts:["One of Marvel's prominent young heroes.","Huge Captain Marvel fan.","Balances school, family and superhero life."],
+    description:"A young fan-turned-hero whose imagination and courage make her a rising cosmic legend."
+  }
+];
+
+/* Add category aliases and metadata that make searching/filtering richer. */
+heroes.forEach(hero => {
+  hero.aliases = {
+    "iron-man":["shellhead","tony","tony stark"],
+    "spider-man":["spidey","web-head","peter parker"],
+    "captain-america":["cap","steve","steve rogers"],
+    "thor":["thunder god","thor odinson"],
+    "hulk":["bruce banner"],
+    "black-widow":["natasha","natasha romanoff"],
+    "hawkeye":["clint","clint barton"],
+    "doctor-strange":["strange","stephen strange"],
+    "black-panther":["t'challa","tchalla"],
+    "captain-marvel":["carol","carol danvers"],
+    "scarlet-witch":["wanda","wanda maximoff"],
+    "vision":["jarvis"],
+    "ant-man":["scott lang"],
+    "wasp":["hope van dyne"],
+    "star-lord":["peter quill","star lord"],
+    "gamora":["gamora"],
+    "groot":["groot"],
+    "rocket":["rocket raccoon"],
+    "daredevil":["matt murdock","man without fear"],
+    "wolverine":["logan"],
+    "deadpool":["wade wilson","merc with a mouth"],
+    "storm":["ororo"],
+    "cyclops":["scott summers"],
+    "jean-grey":["jean grey","phoenix"],
+    "magneto":["erik","erik lehnsherr"],
+    "shang-chi":["shang chi"],
+    "moon-knight":["marc spector","khonshu"],
+    "ms-marvel":["kamala","kamala khan"]
+  }[hero.id] || [];
+});
+
+/* Phase 6 exists in the interface even if the supplied movie collection
+   currently contains no Phase 6 theatrical entry. */
+const phaseDescriptions = {
+  "Phase 1":"The origin of the shared universe.",
+  "Phase 2":"The universe expands beyond its first generation.",
+  "Phase 3":"The Infinity Saga reaches its defining chapter.",
+  "Phase 4":"A new era emerges after the Infinity Saga.",
+  "Phase 5":"The multiverse and cosmic worlds grow wider.",
+  "Phase 6":"The next chapter of the cinematic universe."
+};
+
+/* ---------- APPLICATION STATE ---------- */
+
+let favorites = readStorage("marvelFavorites", []);
+if (!Array.isArray(favorites)) favorites = [];
+
+let reviews = readStorage("marvelReviews", {});
+if (!reviews || typeof reviews !== "object" || Array.isArray(reviews)) reviews = {};
+
+let surveyData = readStorage("marvelSurvey", null);
+let surveyParticipants = readStorage("marvelSurveyParticipants", 0);
+if (!Number.isFinite(Number(surveyParticipants))) surveyParticipants = 0;
+
+let activeMovieCategory = "All Movies";
+let activeHeroCategory = "All";
+let activeFavoriteFilter = "all";
+let activeMovieId = null;
+let activeHeroId = null;
+let lastFocusedElement = null;
+
+/* ---------- DOM REFERENCES ---------- */
+
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
+
+const elements = {
+  loadingScreen: $("#loadingScreen"),
+  navbar: $("#navbar"),
+  navLinks: $("#navLinks"),
+  menuToggle: $("#menuToggle"),
+  themeToggle: $("#themeToggle"),
+  mobileSearchBtn: $("#mobileSearchBtn"),
+  searchShell: $("#searchShell"),
+  globalSearch: $("#globalSearch"),
+  searchResults: $("#searchResults"),
+
+  moviesGrid: $("#moviesGrid"),
+  movieSearch: $("#movieSearch"),
+  movieResultsCount: $("#movieResultsCount"),
+  movieFilters: $("#movieFilters"),
+
+  heroesGrid: $("#heroesGrid"),
+  heroSearch: $("#heroSearch"),
+  heroResultsCount: $("#heroResultsCount"),
+  heroFilters: $("#heroFilters"),
+
+  favoritesGrid: $("#favoritesGrid"),
+  clearFavoritesBtn: $("#clearFavoritesBtn"),
+
+  surveyForm: $("#surveyForm"),
+  surveyMovie: $("#surveyMovie"),
+  surveyHero: $("#surveyHero"),
+  personalityResult: $("#personalityResult"),
+
+  phaseSelector: $("#phaseSelector"),
+  timelineItems: $("#timelineItems"),
+
+  movieModal: $("#movieModal"),
+  movieModalContent: $("#movieModalContent"),
+  heroModal: $("#heroModal"),
+  heroModalContent: $("#heroModalContent"),
+
+  toastContainer: $("#toastContainer"),
+
+  statMovies: $("#statMovies"),
+  statHeroes: $("#statHeroes"),
+  statRating: $("#statRating"),
+  statFavorites: $("#statFavorites"),
+  statParticipants: $("#statParticipants"),
+
+  heroMovieCount: $("#heroMovieCount"),
+  heroHeroCount: $("#heroHeroCount")
+};
+
+/* ---------- INITIALIZATION ---------- */
+
+document.addEventListener("DOMContentLoaded", init);
+
+function init() {
+  applySavedTheme();
+  populateSurveyOptions();
+  renderMovies();
+  renderHeroes();
+  renderFavorites();
+  renderTimeline("Phase 1");
+  renderSavedSurvey();
+  updateStatistics();
+  initParticles();
+  initScrollAnimations();
+  initNavigation();
+  initSearch();
+  initMovieControls();
+  initHeroControls();
+  initFavoriteControls();
+  initSurvey();
+  initTimeline();
+  initModalControls();
+  initParallax();
+  initActiveNavigation();
+  handleInitialHash();
+
+  elements.heroMovieCount.textContent = `${movies.length}+`;
+  elements.heroHeroCount.textContent = `${heroes.length}+`;
+  $("#currentYear").textContent = new Date().getFullYear();
+
+  setTimeout(() => {
+    elements.loadingScreen.classList.add("loaded");
+  }, 1300);
+}
+
+/* ---------- RENDER MOVIES ---------- */
+
+function getMovieUserRating(movieId) {
+  return calculateAverageRating(movieId);
+}
+
+function renderMovies() {
+  const query = elements.movieSearch.value.trim().toLowerCase();
+
+  const filtered = movies.filter(movie => {
+    const matchesCategory =
+      activeMovieCategory === "All Movies" ||
+      movie.category === activeMovieCategory ||
+      (activeMovieCategory === "MCU" && movie.category !== "X-Men" && movie.category !== "Deadpool");
+
+    const searchable = [
+      movie.title,
+      movie.year,
+      movie.phase,
+      movie.category,
+      movie.genre,
+      movie.director,
+      movie.characters.join(" "),
+      movie.description
+    ].join(" ").toLowerCase();
+
+    return matchesCategory && searchable.includes(query);
+  });
+
+  elements.movieResultsCount.textContent =
+    `${filtered.length} ${filtered.length === 1 ? "movie" : "movies"} discovered`;
+
+  if (!filtered.length) {
+    elements.moviesGrid.innerHTML = `
+      <div class="empty-state">
+        <strong>No movie worlds found.</strong>
+        <p>Try another title, character or category.</p>
+      </div>
+    `;
+    return;
+  }
+
+  elements.moviesGrid.innerHTML = filtered.map(movie => {
+    const userRating = getMovieUserRating(movie.id);
+    const isFavorite = isFavoriteItem("movie", movie.id);
+
+    return `
+      <article class="movie-card reveal">
+        <div class="card-poster">
+          <img
+            src="${movie.poster}"
+            alt="${escapeHTML(movie.title)} poster"
+            loading="lazy"
+            onerror="handleImageError(event)"
+          >
+          <div class="poster-overlay"></div>
+
+          <span class="phase-badge">${escapeHTML(movie.phase)}</span>
+
+          <button
+            class="favorite-btn ${isFavorite ? "is-favorite" : ""}"
+            type="button"
+            data-favorite-type="movie"
+            data-favorite-id="${movie.id}"
+            aria-label="${isFavorite ? "Remove" : "Add"} ${escapeHTML(movie.title)} ${isFavorite ? "from" : "to"} favorites"
+            title="${isFavorite ? "Remove favorite" : "Add favorite"}"
+          >${isFavorite ? "♥" : "♡"}</button>
+        </div>
+
+        <div class="card-body">
+          <h3 class="card-title">${escapeHTML(movie.title)}</h3>
+
+          <div class="card-meta">
+            <span class="meta-chip">${movie.year}</span>
+            <span class="meta-chip">${escapeHTML(movie.genre.split(" • ")[0])}</span>
+            <span class="meta-chip rating">★ ${movie.rating.toFixed(1)}</span>
+            <span class="meta-chip user-rating">
+              ${userRating ? `♥ ${userRating.toFixed(1)}` : "♥ No user ratings"}
+            </span>
+          </div>
+
+          <p class="card-description">${escapeHTML(movie.description)}</p>
+
+          <div class="card-actions">
+            <button
+              class="btn btn-primary"
+              type="button"
+              data-movie-details="${movie.id}"
+            >VIEW DETAILS</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  observeNewRevealElements();
+}
+
+/* ---------- RENDER HEROES ---------- */
+
+function renderHeroes() {
+  const query = elements.heroSearch.value.trim().toLowerCase();
+
+  const filtered = heroes.filter(hero => {
+    const matchesCategory =
+      activeHeroCategory === "All" ||
+      hero.category === activeHeroCategory ||
+      (activeHeroCategory === "Avengers" && hero.team.includes("Avengers")) ||
+      (activeHeroCategory === "Guardians" && hero.team.includes("Guardians")) ||
+      (activeHeroCategory === "X-Men" && hero.team.includes("X-Men")) ||
+      (activeHeroCategory === "Street-Level" && hero.category === "Street-Level") ||
+      (activeHeroCategory === "Cosmic" && hero.category === "Cosmic") ||
+      (activeHeroCategory === "Mystic" && hero.category === "Mystic");
+
+    const searchable = [
+      hero.name,
+      hero.realName,
+      hero.powers,
+      hero.team,
+      hero.firstAppearance,
+      hero.origin,
+      hero.abilities,
+      hero.weapons,
+      hero.relationships,
+      hero.quote,
+      hero.movies.join(" "),
+      hero.facts.join(" "),
+      hero.description,
+      hero.aliases.join(" ")
+    ].join(" ").toLowerCase();
+
+    return matchesCategory && searchable.includes(query);
+  });
+
+  elements.heroResultsCount.textContent =
+    `${filtered.length} ${filtered.length === 1 ? "hero" : "heroes"} discovered`;
+
+  if (!filtered.length) {
+    elements.heroesGrid.innerHTML = `
+      <div class="empty-state">
+        <strong>No heroes found.</strong>
+        <p>Try another name, alias, power or category.</p>
+      </div>
+    `;
+    return;
+  }
+
+  elements.heroesGrid.innerHTML = filtered.map(hero => {
+    const isFavorite = isFavoriteItem("hero", hero.id);
+
+    return `
+      <article class="hero-card reveal">
+        <div class="card-poster">
+          <img
+            src="${hero.image}"
+            alt="${escapeHTML(hero.name)} portrait"
+            loading="lazy"
+            onerror="handleImageError(event)"
+          >
+          <div class="poster-overlay"></div>
+
+          <button
+            class="favorite-btn ${isFavorite ? "is-favorite" : ""}"
+            type="button"
+            data-favorite-type="hero"
+            data-favorite-id="${hero.id}"
+            aria-label="${isFavorite ? "Remove" : "Add"} ${escapeHTML(hero.name)} ${isFavorite ? "from" : "to"} favorites"
+            title="${isFavorite ? "Remove favorite" : "Add favorite"}"
+          >${isFavorite ? "♥" : "♡"}</button>
+        </div>
+
+        <div class="card-body">
+          <h3 class="card-title">${escapeHTML(hero.name)}</h3>
+          <div class="hero-power">${escapeHTML(hero.powers)}</div>
+          <div class="hero-team">${escapeHTML(hero.team)} • ${escapeHTML(hero.firstAppearance)}</div>
+
+          <p class="card-description">${escapeHTML(hero.description)}</p>
+
+          <div class="card-actions">
+            <button
+              class="btn btn-primary"
+              type="button"
+              data-hero-details="${hero.id}"
+            >LEARN MORE</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  observeNewRevealElements();
+}
+
+/* ---------- MOVIE FILTER ---------- */
+
+function filterMovies(category) {
+  activeMovieCategory = category;
+
+  $$("#movieFilters .filter-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.category === category);
+  });
+
+  renderMovies();
+}
+
+/* ---------- HERO FILTER ---------- */
+
+function filterHeroes(category) {
+  activeHeroCategory = category;
+
+  $$("#heroFilters .filter-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.category === category);
+  });
+
+  renderHeroes();
+}
+
+/* ---------- GLOBAL SEARCH ---------- */
+
+function searchContent(query) {
+  const cleanQuery = query.trim().toLowerCase();
+
+  if (!cleanQuery) {
+    elements.searchResults.classList.add("hidden");
+    elements.searchResults.innerHTML = "";
+    return;
+  }
+
+  const movieResults = movies
+    .filter(movie => {
+      const text = [
+        movie.title,
+        movie.genre,
+        movie.phase,
+        movie.category,
+        movie.characters.join(" "),
+        movie.description
+      ].join(" ").toLowerCase();
+
+      return text.includes(cleanQuery);
+    })
+    .slice(0, 6)
+    .map(movie => ({
+      type:"movie",
+      id:movie.id,
+      title:movie.title,
+      subtitle:`${movie.year} • ${movie.phase}`,
+      image:movie.poster
+    }));
+
+  const heroResults = heroes
+    .filter(hero => {
+      const text = [
+        hero.name,
+        hero.realName,
+        hero.aliases.join(" "),
+        hero.powers,
+        hero.team,
+        hero.description
+      ].join(" ").toLowerCase();
+
+      return text.includes(cleanQuery);
+    })
+    .slice(0, 6)
+    .map(hero => ({
+      type:"hero",
+      id:hero.id,
+      title:hero.name,
+      subtitle:`${hero.realName} • ${hero.team}`,
+      image:hero.image
+    }));
+
+  const results = [...movieResults, ...heroResults].slice(0, 10);
+
+  if (!results.length) {
+    elements.searchResults.innerHTML = `
+      <div class="search-empty">No results found</div>
+    `;
+  } else {
+    elements.searchResults.innerHTML = results.map(result => `
+      <button
+        type="button"
+        class="search-result"
+        data-search-type="${result.type}"
+        data-search-id="${result.id}"
+      >
+        <img
+          src="${result.image}"
+          alt="${escapeHTML(result.title)}"
+          onerror="handleImageError(event)"
+        >
+        <span class="search-result-info">
+          <span class="search-result-title">${escapeHTML(result.title)}</span>
+          <span class="search-result-type">${result.type} • ${escapeHTML(result.subtitle)}</span>
+        </span>
+      </button>
+    `).join("");
+  }
+
+  elements.searchResults.classList.remove("hidden");
+}
+
+/* ---------- MOVIE MODAL ---------- */
+
+function openMovieModal(movieId) {
+  const movie = movies.find(item => item.id === movieId);
+  if (!movie) return;
+
+  activeMovieId = movieId;
+  activeHeroId = null;
+  lastFocusedElement = document.activeElement;
+
+  const userRating = getMovieUserRating(movie.id);
+  const movieReviews = getMovieReviews(movie.id);
+  const isFavorite = isFavoriteItem("movie", movie.id);
+
+  elements.movieModalContent.innerHTML = `
+    <div class="movie-detail-top">
+      <div>
+        <img
+          class="detail-image"
+          src="${movie.poster}"
+          alt="${escapeHTML(movie.title)} large poster"
+          onerror="handleImageError(event)"
+        >
+      </div>
+
+      <div>
+        <div class="detail-type">${escapeHTML(movie.phase)} • ${escapeHTML(movie.category)}</div>
+        <h2 id="movieModalTitle" class="detail-title">${escapeHTML(movie.title)}</h2>
+        <div class="detail-subtitle">
+          ${movie.year} • IMDb-style rating ★ ${movie.rating.toFixed(1)}
+        </div>
+
+        <div class="detail-meta-grid">
+          <div class="detail-meta">
+            <div class="detail-meta-label">Director</div>
+            <div class="detail-meta-value">${escapeHTML(movie.director)}</div>
+          </div>
+
+          <div class="detail-meta">
+            <div class="detail-meta-label">Runtime</div>
+            <div class="detail-meta-value">${escapeHTML(movie.runtime)}</div>
+          </div>
+
+          <div class="detail-meta">
+            <div class="detail-meta-label">Genre</div>
+            <div class="detail-meta-value">${escapeHTML(movie.genre)}</div>
+          </div>
+
+          <div class="detail-meta">
+            <div class="detail-meta-label">User Rating</div>
+            <div class="detail-meta-value">
+              ${userRating ? `♥ ${userRating.toFixed(1)} / 5` : "No ratings yet"}
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h4>Main Characters</h4>
+          <div class="tag-list">
+            ${movie.characters.map(character =>
+              `<span class="detail-tag">${escapeHTML(character)}</span>`
+            ).join("")}
+          </div>
+        </div>
+
+        <div class="detail-actions">
+          <a
+            class="btn btn-primary trailer-btn"
+            href="${movie.trailer}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >WATCH TRAILER ↗</a>
+
+          <button
+            class="btn btn-secondary"
+            type="button"
+            data-modal-favorite="movie"
+            data-modal-id="${movie.id}"
+          >${isFavorite ? "♥ FAVORITED" : "♡ FAVORITE"}</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <h4>Story Summary</h4>
+      <p>${escapeHTML(movie.description)}</p>
+    </div>
+
+    <div class="reviews-section">
+      <h4>USER REVIEWS</h4>
+
+      <div class="review-summary">
+        <div class="average-number">${userRating ? userRating.toFixed(1) : "—"}</div>
+        <div>
+          <div class="review-stars">${renderStars(userRating || 0)}</div>
+          <div class="review-count">
+            ${movieReviews.length} ${movieReviews.length === 1 ? "review" : "reviews"}
+          </div>
+        </div>
+      </div>
+
+      <form id="reviewForm" class="review-form">
+        <div class="review-row">
+          <input
+            id="reviewName"
+            class="form-control"
+            type="text"
+            maxlength="60"
+            placeholder="Your name"
+            required
+          >
+
+          <select id="reviewRating" class="form-control" required>
+            <option value="">Stars</option>
+            <option value="5">★★★★★ — 5</option>
+            <option value="4">★★★★☆ — 4</option>
+            <option value="3">★★★☆☆ — 3</option>
+            <option value="2">★★☆☆☆ — 2</option>
+            <option value="1">★☆☆☆☆ — 1</option>
+          </select>
+        </div>
+
+        <textarea
+          id="reviewText"
+          class="form-control"
+          maxlength="600"
+          placeholder="Share your thoughts about this movie..."
+          required
+        ></textarea>
+
+        <button class="btn btn-primary" type="submit">SUBMIT REVIEW</button>
+      </form>
+
+      <div id="reviewsList">
+        ${renderReviewList(movieReviews)}
+      </div>
+    </div>
+  `;
+
+  elements.movieModal.classList.add("open");
+  document.body.classList.add("modal-open");
+
+  requestAnimationFrame(() => {
+    $("#reviewName")?.focus();
+  });
+}
+
+/* ---------- HERO MODAL ---------- */
+
+function openHeroModal(heroId) {
+  const hero = heroes.find(item => item.id === heroId);
+  if (!hero) return;
+
+  activeHeroId = heroId;
+  activeMovieId = null;
+  lastFocusedElement = document.activeElement;
+
+  const isFavorite = isFavoriteItem("hero", hero.id);
+
+  elements.heroModalContent.innerHTML = `
+    <div class="hero-detail-top">
+      <div>
+        <img
+          class="detail-image"
+          src="${hero.image}"
+          alt="${escapeHTML(hero.name)} large portrait"
+          onerror="handleImageError(event)"
+        >
+      </div>
+
+      <div>
+        <div class="detail-type">${escapeHTML(hero.category)} • ${escapeHTML(hero.team)}</div>
+        <h2 id="heroModalTitle" class="detail-title">${escapeHTML(hero.name)}</h2>
+        <div class="detail-subtitle">${escapeHTML(hero.realName)}</div>
+
+        <div class="detail-meta-grid">
+          <div class="detail-meta">
+            <div class="detail-meta-label">Powers</div>
+            <div class="detail-meta-value">${escapeHTML(hero.powers)}</div>
+          </div>
+
+          <div class="detail-meta">
+            <div class="detail-meta-label">Team</div>
+            <div class="detail-meta-value">${escapeHTML(hero.team)}</div>
+          </div>
+
+          <div class="detail-meta">
+            <div class="detail-meta-label">First Appearance</div>
+            <div class="detail-meta-value">${escapeHTML(hero.firstAppearance)}</div>
+          </div>
+
+          <div class="detail-meta">
+            <div class="detail-meta-label">Identity</div>
+            <div class="detail-meta-value">${escapeHTML(hero.realName)}</div>
+          </div>
+        </div>
+
+        <div class="detail-actions">
+          <button
+            class="btn btn-secondary"
+            type="button"
+            data-modal-favorite="hero"
+            data-modal-id="${hero.id}"
+          >${isFavorite ? "♥ FAVORITED" : "♡ FAVORITE"}</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <h4>Origin</h4>
+      <p>${escapeHTML(hero.origin)}</p>
+    </div>
+
+    <div class="hero-detail-columns detail-section">
+      <div class="detail-box">
+        <h5>Abilities</h5>
+        <p>${escapeHTML(hero.abilities)}</p>
+      </div>
+
+      <div class="detail-box">
+        <h5>Weapons</h5>
+        <p>${escapeHTML(hero.weapons)}</p>
+      </div>
+
+      <div class="detail-box">
+        <h5>Relationships</h5>
+        <p>${escapeHTML(hero.relationships)}</p>
+      </div>
+
+      <div class="detail-box">
+        <h5>Famous Quote</h5>
+        <p>"${escapeHTML(hero.quote)}"</p>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <h4>Major Movies / Appearances</h4>
+      <div class="tag-list">
+        ${hero.movies.map(movie =>
+          `<span class="detail-tag">${escapeHTML(movie)}</span>`
+        ).join("")}
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <h4>Interesting Facts</h4>
+      <div class="tag-list">
+        ${hero.facts.map(fact =>
+          `<span class="detail-tag">${escapeHTML(fact)}</span>`
+        ).join("")}
+      </div>
+    </div>
+  `;
+
+  elements.heroModal.classList.add("open");
+  document.body.classList.add("modal-open");
+
+  requestAnimationFrame(() => {
+    elements.heroModal.querySelector(".modal-close")?.focus();
+  });
+}
+
+/* ---------- MODAL CLOSE ---------- */
+
+function closeModal() {
+  elements.movieModal.classList.remove("open");
+  elements.heroModal.classList.remove("open");
+  document.body.classList.remove("modal-open");
+
+  activeMovieId = null;
+  activeHeroId = null;
+
+  if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+    lastFocusedElement.focus();
+  }
+}
+
+/* ---------- REVIEWS ---------- */
+
+function getMovieReviews(movieId) {
+  const list = reviews[movieId];
+  return Array.isArray(list) ? list : [];
+}
+
+function calculateAverageRating(movieId) {
+  const list = getMovieReviews(movieId);
+
+  if (!list.length) return 0;
+
+  const total = list.reduce((sum, review) => sum + Number(review.rating || 0), 0);
+  return total / list.length;
+}
+
+function submitReview(event) {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const name = $("#reviewName")?.value.trim();
+  const rating = Number($("#reviewRating")?.value);
+  const text = $("#reviewText")?.value.trim();
+
+  if (!name || !rating || !text) {
+    showToast("Please complete your name, rating and review.", "error");
+    return;
+  }
+
+  if (!activeMovieId) return;
+
+  if (!reviews[activeMovieId] || !Array.isArray(reviews[activeMovieId])) {
+    reviews[activeMovieId] = [];
+  }
+
+  reviews[activeMovieId].unshift({
+    id: cryptoRandomId(),
+    name,
+    rating,
+    text,
+    date: new Date().toISOString()
+  });
+
+  writeStorage("marvelReviews", reviews);
+
+  showToast("Your review has been added. ✦", "success");
+
+  const currentMovieId = activeMovieId;
+  openMovieModal(currentMovieId);
+  renderMovies();
+  updateStatistics();
+
+  form.reset();
+}
+
+function renderReviewList(list) {
+  if (!list.length) {
+    return `
+      <div class="empty-state" style="margin-top:20px;padding:30px 15px;">
+        No reviews yet. Be the first fan to rate this movie.
+      </div>
+    `;
+  }
+
+  return list.map(review => `
+    <article class="review-item">
+      <div class="review-header">
+        <div>
+          <div class="reviewer-name">${escapeHTML(review.name)}</div>
+          <div class="review-stars">${renderStars(Number(review.rating))}</div>
+        </div>
+
+        <time class="review-date" datetime="${escapeHTML(review.date)}">
+          ${formatDate(review.date)}
+        </time>
+      </div>
+
+      <p class="review-text">${escapeHTML(review.text)}</p>
+    </article>
+  `).join("");
+}
+
+function renderStars(value) {
+  const rounded = Math.round(Number(value) || 0);
+  return Array.from({length:5}, (_, index) =>
+    index < rounded ? "★" : "☆"
+  ).join("");
+}
+
+/* ---------- FAVORITES ---------- */
+
+function isFavoriteItem(type, id) {
+  return favorites.some(item => item.type === type && item.id === id);
+}
+
+function toggleFavorite(type, id) {
+  const existingIndex = favorites.findIndex(
+    item => item.type === type && item.id === id
+  );
+
+  if (existingIndex >= 0) {
+    favorites.splice(existingIndex, 1);
+    showToast("Removed from favorites.");
+  } else {
+    favorites.push({
+      type,
+      id,
+      addedAt: new Date().toISOString()
+    });
+    showToast("Added to favorites. ♥", "success");
+  }
+
+  writeStorage("marvelFavorites", favorites);
+
+  renderMovies();
+  renderHeroes();
+  renderFavorites();
+  updateStatistics();
+
+  if (type === "movie" && activeMovieId === id) {
+    openMovieModal(id);
+  }
+
+  if (type === "hero" && activeHeroId === id) {
+    openHeroModal(id);
+  }
+}
+
+function renderFavorites() {
+  let items = favorites;
+
+  if (activeFavoriteFilter !== "all") {
+    items = items.filter(item => item.type === activeFavoriteFilter);
+  }
+
+  const resolved = items.map(item => {
+    if (item.type === "movie") {
+      const movie = movies.find(m => m.id === item.id);
+      return movie ? { ...movie, favoriteType:"movie" } : null;
+    }
+
+    const hero = heroes.find(h => h.id === item.id);
+    return hero ? { ...hero, favoriteType:"hero" } : null;
+  }).filter(Boolean);
+
+  if (!resolved.length) {
+    elements.favoritesGrid.innerHTML = `
+      <div class="empty-state">
+        <strong>Your favorites are empty.</strong>
+        <p>Tap the ♡ button on a movie or hero to build your collection.</p>
+      </div>
+    `;
+    return;
+  }
+
+  elements.favoritesGrid.innerHTML = resolved.map(item => `
+    <article class="favorite-card reveal">
+      <img
+        src="${item.favoriteType === "movie" ? item.poster : item.image}"
+        alt="${escapeHTML(item.name || item.title)}"
+        loading="lazy"
+        onerror="handleImageError(event)"
+      >
+
+      <div class="favorite-type">
+        ${item.favoriteType === "movie" ? "Movie" : "Hero"}
+      </div>
+
+      <h3>${escapeHTML(item.name || item.title)}</h3>
+
+      <div style="margin-top:10px;display:flex;gap:7px;flex-wrap:wrap;">
+        <button
+          class="btn btn-primary"
+          style="min-height:35px;padding:0 10px;font-size:.62rem;"
+          type="button"
+          data-favorite-open="${item.favoriteType}"
+          data-favorite-id="${item.id}"
+        >
+          ${item.favoriteType === "movie" ? "VIEW" : "LEARN"}
+        </button>
+
+        <button
+          class="btn btn-secondary"
+          style="min-height:35px;padding:0 10px;font-size:.62rem;"
+          type="button"
+          data-favorite-type="${item.favoriteType}"
+          data-favorite-id="${item.id}"
+        >♥ REMOVE</button>
+      </div>
+    </article>
+  `).join("");
+
+  observeNewRevealElements();
+}
+
+/* ---------- SURVEY ---------- */
+
+function populateSurveyOptions() {
+  elements.surveyMovie.innerHTML = `
+    <option value="">Choose...</option>
+    ${movies.map(movie =>
+      `<option value="${escapeHTML(movie.title)}">${escapeHTML(movie.title)}</option>`
+    ).join("")}
+  `;
+
+  elements.surveyHero.innerHTML = `
+    <option value="">Choose...</option>
+    ${heroes.map(hero =>
+      `<option value="${escapeHTML(hero.name)}">${escapeHTML(hero.name)}</option>`
+    ).join("")}
+  `;
+}
+
+function submitSurvey(event) {
+  event.preventDefault();
+
+  const formData = new FormData(elements.surveyForm);
+
+  const rating = Number(formData.get("surveyRating"));
+
+  const data = {
+    name: $("#surveyName").value.trim(),
+    movie: $("#surveyMovie").value,
+    hero: $("#surveyHero").value,
+    team: $("#surveyTeam").value,
+    phase: $("#surveyPhase").value,
+    type: $("#surveyType").value,
+    rating,
+    memory: $("#surveyMemory").value.trim(),
+    friend: $("#surveyFriend").value.trim(),
+    power: $("#surveyPower").value.trim(),
+    date: new Date().toISOString()
+  };
+
+  if (
+    !data.name ||
+    !data.movie ||
+    !data.hero ||
+    !data.team ||
+    !data.phase ||
+    !data.type ||
+    !data.rating ||
+    !data.memory ||
+    !data.friend ||
+    !data.power
+  ) {
+    showToast("Please complete every survey field.", "error");
+    return;
+  }
+
+  const personality = calculateFanPersonality(data);
+
+  data.personality = personality.name;
+  data.personalityDescription = personality.description;
+
+  surveyData = data;
+  surveyParticipants = Number(surveyParticipants) + 1;
+
+  writeStorage("marvelSurvey", surveyData);
+  writeStorage("marvelSurveyParticipants", surveyParticipants);
+
+  renderPersonality(data, personality);
+  updateStatistics();
+
+  showToast(`Welcome, ${data.name}! Your cosmic identity is ${personality.name}.`, "success");
+}
+
+function calculateFanPersonality(data) {
+  const scores = {
+    "IRON HERO":0,
+    "COSMIC GUARDIAN":0,
+    "MULTIVERSE EXPLORER":0,
+    "SUPER SOLDIER":0,
+    "MYSTIC MASTER":0,
+    "WEB WARRIOR":0,
+    "MUTANT LEGEND":0
+  };
+
+  const movie = data.movie.toLowerCase();
+  const hero = data.hero.toLowerCase();
+  const team = data.team.toLowerCase();
+  const phase = data.phase.toLowerCase();
+  const type = data.type.toLowerCase();
+  const power = data.power.toLowerCase();
+  const friend = data.friend.toLowerCase();
+
+  if (hero.includes("iron man") || movie.includes("iron man") || power.includes("armor") || power.includes("technology")) {
+    scores["IRON HERO"] += 5;
+  }
+
+  if (
+    team.includes("guardians") ||
+    type.includes("cosmic") ||
+    hero.includes("captain marvel") ||
+    hero.includes("thor") ||
+    power.includes("flight") ||
+    power.includes("cosmic")
+  ) {
+    scores["COSMIC GUARDIAN"] += 5;
+  }
+
+  if (
+    type.includes("multiverse") ||
+    phase.includes("phase 4") ||
+    hero.includes("doctor strange") ||
+    hero.includes("scarlet witch") ||
+    power.includes("reality") ||
+    power.includes("teleport")
+  ) {
+    scores["MULTIVERSE EXPLORER"] += 5;
+  }
+
+  if (
+    team.includes("avengers") ||
+    hero.includes("captain america") ||
+    hero.includes("black widow") ||
+    type.includes("team-up") ||
+    power.includes("strength")
+  ) {
+    scores["SUPER SOLDIER"] += 5;
+  }
+
+  if (
+    hero.includes("doctor strange") ||
+    hero.includes("scarlet witch") ||
+    hero.includes("moon knight") ||
+    type.includes("multiverse") ||
+    power.includes("magic") ||
+    power.includes("mystic")
+  ) {
+    scores["MYSTIC MASTER"] += 5;
+  }
+
+  if (
+    hero.includes("spider-man") ||
+    type.includes("comedy") ||
+    power.includes("web") ||
+    friend.includes("spider")
+  ) {
+    scores["WEB WARRIOR"] += 6;
+  }
+
+  if (
+    team.includes("x-men") ||
+    hero.includes("wolverine") ||
+    hero.includes("storm") ||
+    hero.includes("cyclops") ||
+    hero.includes("jean") ||
+    hero.includes("magneto") ||
+    power.includes("mutant")
+  ) {
+    scores["MUTANT LEGEND"] += 7;
+  }
+
+  if (data.rating >= 5) {
+    if (type.includes("action")) scores["IRON HERO"] += 1;
+    if (type.includes("cosmic")) scores["COSMIC GUARDIAN"] += 1;
+    if (type.includes("multiverse")) scores["MULTIVERSE EXPLORER"] += 1;
+  }
+
+  const winner = Object.entries(scores)
+    .sort((a,b) => b[1] - a[1])[0][0];
+
+  const descriptions = {
+    "IRON HERO":"You love technology, ambition, bold inventions and heroes who build their own destiny.",
+    "COSMIC GUARDIAN":"You love cosmic adventures, powerful heroes and exploring the universe beyond Earth.",
+    "MULTIVERSE EXPLORER":"You are fascinated by alternate realities, impossible worlds and the mysteries of existence.",
+    "SUPER SOLDIER":"You value courage, loyalty, leadership and heroes who stand strong when everything is falling apart.",
+    "MYSTIC MASTER":"You are drawn to magic, ancient forces, strange dimensions and the hidden rules of reality.",
+    "WEB WARRIOR":"You love energetic heroes, humor, heart and the idea that responsibility can begin anywhere.",
+    "MUTANT LEGEND":"You admire individuality, resilience and heroes who fight to define their own place in the world."
+  };
+
+  return {
+    name:winner,
+    description:descriptions[winner]
+  };
+}
+
+function renderPersonality(data, personality) {
+  elements.personalityResult.classList.remove("hidden");
+
+  elements.personalityResult.innerHTML = `
+    <div class="personality-icon">✦</div>
+    <div class="personality-welcome">Welcome, ${escapeHTML(data.name)}!</div>
+    <div class="personality-name">${escapeHTML(personality.name)}</div>
+    <p class="personality-description">${escapeHTML(personality.description)}</p>
+
+    <div class="tag-list" style="justify-content:center;margin-top:20px;">
+      <span class="detail-tag">${escapeHTML(data.hero)}</span>
+      <span class="detail-tag">${escapeHTML(data.team)}</span>
+      <span class="detail-tag">${escapeHTML(data.phase)}</span>
+      <span class="detail-tag">${escapeHTML(data.type)}</span>
+    </div>
+  `;
+
+  elements.personalityResult.style.animation = "none";
+  requestAnimationFrame(() => {
+    elements.personalityResult.style.animation = "personalityIn .55s ease both";
+  });
+}
+
+function renderSavedSurvey() {
+  if (!surveyData || typeof surveyData !== "object") return;
+  if (!surveyData.personality) return;
+
+  renderPersonality(
+    surveyData,
+    {
+      name:surveyData.personality,
+      description:surveyData.personalityDescription || "Your Marvel personality lives in the multiverse."
+    }
+  );
+
+  $("#surveyName").value = surveyData.name || "";
+  $("#surveyMovie").value = surveyData.movie || "";
+  $("#surveyHero").value = surveyData.hero || "";
+  $("#surveyTeam").value = surveyData.team || "";
+  $("#surveyPhase").value = surveyData.phase || "";
+  $("#surveyType").value = surveyData.type || "";
+  $("#surveyMemory").value = surveyData.memory || "";
+  $("#surveyFriend").value = surveyData.friend || "";
+  $("#surveyPower").value = surveyData.power || "";
+
+  const rating = document.querySelector(
+    `input[name="surveyRating"][value="${surveyData.rating}"]`
+  );
+  if (rating) rating.checked = true;
+}
+
+/* ---------- TIMELINE ---------- */
+
+function renderTimeline(phase) {
+  const phaseMovies = movies
+    .filter(movie => movie.phase === phase)
+    .sort((a,b) => a.year - b.year);
+
+  if (!phaseMovies.length) {
+    elements.timelineItems.innerHTML = `
+      <div class="empty-state" style="margin-left:45px;">
+        <strong>${escapeHTML(phase)}</strong>
+        <p>${escapeHTML(phaseDescriptions[phase])}</p>
+        <p style="margin-top:6px;">No movie is currently listed in the collection for this phase.</p>
+      </div>
+    `;
+    return;
+  }
+
+  elements.timelineItems.innerHTML = phaseMovies.map(movie => `
+    <article class="timeline-item reveal">
+      <div class="timeline-year">${movie.year}</div>
+      <div class="timeline-title">${escapeHTML(movie.title)}</div>
+      <div class="timeline-meta">
+        ${escapeHTML(movie.genre)} • ★ ${movie.rating.toFixed(1)}
+      </div>
+      <button
+        class="btn btn-secondary"
+        type="button"
+        style="margin-top:12px;min-height:35px;padding:0 11px;font-size:.62rem;"
+        data-movie-details="${movie.id}"
+      >VIEW STORY</button>
+    </article>
+  `).join("");
+
+  observeNewRevealElements();
+}
+
+/* ---------- STATISTICS ---------- */
+
+function updateStatistics() {
+  const allMovieRatings = movies.map(movie => movie.rating);
+  const average =
+    allMovieRatings.reduce((sum, value) => sum + value, 0) /
+    (allMovieRatings.length || 1);
+
+  elements.statMovies.textContent = movies.length;
+  elements.statHeroes.textContent = heroes.length;
+  elements.statRating.textContent = average.toFixed(1);
+  elements.statFavorites.textContent = favorites.length;
+  elements.statParticipants.textContent = Number(surveyParticipants) || 0;
+}
+
+/* ---------- THEME ---------- */
+
+function toggleTheme() {
+  const isLight = document.body.classList.toggle("light-theme");
+  const theme = isLight ? "light" : "dark";
+
+  try {
+    localStorage.setItem("marvelTheme", theme);
+  } catch (error) {
+    console.warn(error);
+  }
+
+  updateThemeButton();
+}
+
+function applySavedTheme() {
+  let theme = "dark";
+
+  try {
+    theme = localStorage.getItem("marvelTheme") || "dark";
+  } catch (error) {
+    console.warn(error);
+  }
+
+  document.body.classList.toggle("light-theme", theme === "light");
+  updateThemeButton();
+}
+
+function updateThemeButton() {
+  const light = document.body.classList.contains("light-theme");
+  elements.themeToggle.textContent = light ? "☀" : "☾";
+  elements.themeToggle.title = light ? "Switch to cosmic dark" : "Switch to deep purple light";
+  elements.themeToggle.setAttribute(
+    "aria-label",
+    light ? "Switch to cosmic dark theme" : "Switch to deep purple light theme"
+  );
+}
+
+/* ---------- PARTICLES ---------- */
+
+function initParticles() {
+  const canvas = $("#cosmicCanvas");
+  const ctx = canvas.getContext("2d");
+
+  let width = 0;
+  let height = 0;
+  let particles = [];
+
+  const particleCount = window.innerWidth < 600 ? 75 : 135;
+
+  function resize() {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+
+    width = window.innerWidth;
+    height = window.innerHeight;
+
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+
+  function createParticles() {
+    particles = Array.from({length:particleCount}, () => ({
+      x:Math.random() * width,
+      y:Math.random() * height,
+      r:Math.random() * 1.7 + .25,
+      speed:Math.random() * .24 + .04,
+      drift:(Math.random() - .5) * .12,
+      alpha:Math.random() * .65 + .2,
+      hue:Math.random() > .8 ? 290 : 260
+    }));
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+
+    for (const p of particles) {
+      p.y -= p.speed;
+      p.x += p.drift;
+
+      if (p.y < -5) {
+        p.y = height + 5;
+        p.x = Math.random() * width;
+      }
+
+      if (p.x < -5) p.x = width + 5;
+      if (p.x > width + 5) p.x = -5;
+
+      ctx.beginPath();
+      ctx.fillStyle = `hsla(${p.hue}, 90%, 78%, ${p.alpha})`;
+      ctx.shadowBlur = p.r > 1.1 ? 8 : 0;
+      ctx.shadowColor = `hsla(${p.hue}, 90%, 70%, .8)`;
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  createParticles();
+  draw();
+
+  window.addEventListener("resize", () => {
+    resize();
+    createParticles();
+  });
+}
+
+/* ---------- NAVIGATION ---------- */
+
+function initNavigation() {
+  elements.menuToggle.addEventListener("click", () => {
+    const open = elements.navLinks.classList.toggle("open");
+    elements.menuToggle.setAttribute("aria-expanded", String(open));
+    elements.menuToggle.textContent = open ? "×" : "☰";
+  });
+
+  $$(".nav-link").forEach(link => {
+    link.addEventListener("click", () => {
+      elements.navLinks.classList.remove("open");
+      elements.menuToggle.setAttribute("aria-expanded", "false");
+      elements.menuToggle.textContent = "☰";
+    });
+  });
+
+  elements.themeToggle.addEventListener("click", toggleTheme);
+
+  window.addEventListener("scroll", () => {
+    elements.navbar.classList.toggle("scrolled", window.scrollY > 30);
+  }, {passive:true});
+
+  document.addEventListener("click", event => {
+    if (!elements.navLinks.contains(event.target) &&
+        !elements.menuToggle.contains(event.target)) {
+      elements.navLinks.classList.remove("open");
+      elements.menuToggle.setAttribute("aria-expanded", "false");
+      elements.menuToggle.textContent = "☰";
+    }
+  });
+}
+
+/* ---------- SEARCH ---------- */
+
+function initSearch() {
+  elements.globalSearch.addEventListener("input", event => {
+    searchContent(event.target.value);
+  });
+
+  elements.globalSearch.addEventListener("focus", event => {
+    elements.searchShell.classList.add("focused");
+    if (event.target.value.trim()) searchContent(event.target.value);
+  });
+
+  elements.globalSearch.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      elements.globalSearch.value = "";
+      elements.searchResults.classList.add("hidden");
+      elements.searchShell.classList.remove("focused");
+      elements.globalSearch.blur();
+    }
+  });
+
+  elements.mobileSearchBtn.addEventListener("click", () => {
+    elements.searchShell.classList.toggle("focused");
+
+    if (elements.searchShell.classList.contains("focused")) {
+      elements.globalSearch.focus();
+    } else {
+      elements.searchResults.classList.add("hidden");
+    }
+  });
+
+  document.addEventListener("click", event => {
+    if (!elements.searchShell.contains(event.target) &&
+        !elements.mobileSearchBtn.contains(event.target)) {
+      elements.searchResults.classList.add("hidden");
+      elements.searchShell.classList.remove("focused");
+    }
+  });
+
+  elements.searchResults.addEventListener("click", event => {
+    const button = event.target.closest("[data-search-type]");
+    if (!button) return;
+
+    const type = button.dataset.searchType;
+    const id = button.dataset.searchId;
+
+    elements.searchResults.classList.add("hidden");
+    elements.searchShell.classList.remove("focused");
+    elements.globalSearch.value = "";
+
+    if (type === "movie") {
+      openMovieModal(id);
+    } else {
+      openHeroModal(id);
+    }
+  });
+}
+
+/* ---------- MOVIE CONTROLS ---------- */
+
+function initMovieControls() {
+  elements.movieSearch.addEventListener("input", renderMovies);
+
+  elements.movieFilters.addEventListener("click", event => {
+    const button = event.target.closest("[data-category]");
+    if (!button) return;
+    filterMovies(button.dataset.category);
+  });
+
+  elements.moviesGrid.addEventListener("click", event => {
+    const favorite = event.target.closest("[data-favorite-type]");
+    if (favorite) {
+      toggleFavorite(favorite.dataset.favoriteType, favorite.dataset.favoriteId);
+      return;
+    }
+
+    const details = event.target.closest("[data-movie-details]");
+    if (details) {
+      openMovieModal(details.dataset.movieDetails);
+    }
+  });
+}
+
+/* ---------- HERO CONTROLS ---------- */
+
+function initHeroControls() {
+  elements.heroSearch.addEventListener("input", renderHeroes);
+
+  elements.heroFilters.addEventListener("click", event => {
+    const button = event.target.closest("[data-category]");
+    if (!button) return;
+    filterHeroes(button.dataset.category);
+  });
+
+  elements.heroesGrid.addEventListener("click", event => {
+    const favorite = event.target.closest("[data-favorite-type]");
+    if (favorite) {
+      toggleFavorite(favorite.dataset.favoriteType, favorite.dataset.favoriteId);
+      return;
+    }
+
+    const details = event.target.closest("[data-hero-details]");
+    if (details) {
+      openHeroModal(details.dataset.heroDetails);
+    }
+  });
+}
+
+/* ---------- FAVORITE CONTROLS ---------- */
+
+function initFavoriteControls() {
+  $$(".favorite-tab").forEach(button => {
+    button.addEventListener("click", () => {
+      activeFavoriteFilter = button.dataset.favoriteFilter;
+
+      $$(".favorite-tab").forEach(tab => {
+        tab.classList.toggle("active", tab === button);
+      });
+
+      renderFavorites();
+    });
+  });
+
+  elements.clearFavoritesBtn.addEventListener("click", () => {
+    if (!favorites.length) {
+      showToast("There are no favorites to clear.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Clear every movie and hero from your favorites?"
+    );
+
+    if (!confirmed) return;
+
+    favorites = [];
+    writeStorage("marvelFavorites", favorites);
+
+    renderFavorites();
+    renderMovies();
+    renderHeroes();
+    updateStatistics();
+
+    showToast("Favorites cleared.");
+  });
+
+  elements.favoritesGrid.addEventListener("click", event => {
+    const openButton = event.target.closest("[data-favorite-open]");
+
+    if (openButton) {
+      if (openButton.dataset.favoriteOpen === "movie") {
+        openMovieModal(openButton.dataset.favoriteId);
+      } else {
+        openHeroModal(openButton.dataset.favoriteId);
+      }
+      return;
+    }
+
+    const favoriteButton = event.target.closest("[data-favorite-type]");
+
+    if (favoriteButton) {
+      toggleFavorite(
+        favoriteButton.dataset.favoriteType,
+        favoriteButton.dataset.favoriteId
+      );
+    }
+  });
+}
+
+/* ---------- SURVEY CONTROLS ---------- */
+
+function initSurvey() {
+  elements.surveyForm.addEventListener("submit", submitSurvey);
+}
+
+/* ---------- TIMELINE CONTROLS ---------- */
+
+function initTimeline() {
+  elements.phaseSelector.addEventListener("click", event => {
+    const button = event.target.closest("[data-phase]");
+    if (!button) return;
+
+    const phase = button.dataset.phase;
+
+    $$("#phaseSelector .phase-node").forEach(node => {
+      node.classList.toggle("active", node === button);
+    });
+
+    renderTimeline(phase);
+  });
+
+  elements.timelineItems.addEventListener("click", event => {
+    const button = event.target.closest("[data-movie-details]");
+    if (!button) return;
+    openMovieModal(button.dataset.movieDetails);
+  });
+}
+
+/* ---------- MODAL CONTROLS ---------- */
+
+function initModalControls() {
+  [elements.movieModal, elements.heroModal].forEach(modal => {
+    modal.addEventListener("click", event => {
+      if (event.target === modal) closeModal();
+
+      const closeButton = event.target.closest("[data-close-modal]");
+      if (closeButton) closeModal();
+    });
+  });
+
+  elements.movieModalContent.addEventListener("click", event => {
+    const favoriteButton = event.target.closest("[data-modal-favorite]");
+
+    if (favoriteButton) {
+      toggleFavorite(
+        favoriteButton.dataset.modalFavorite,
+        favoriteButton.dataset.modalId
+      );
+    }
+  });
+
+  elements.heroModalContent.addEventListener("click", event => {
+    const favoriteButton = event.target.closest("[data-modal-favorite]");
+
+    if (favoriteButton) {
+      toggleFavorite(
+        favoriteButton.dataset.modalFavorite,
+        favoriteButton.dataset.modalId
+      );
+    }
+  });
+
+  elements.movieModalContent.addEventListener("submit", event => {
+    if (event.target.id === "reviewForm") {
+      submitReview(event);
+    }
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      if (elements.movieModal.classList.contains("open") ||
+          elements.heroModal.classList.contains("open")) {
+        closeModal();
+      }
+    }
+
+    if (event.key === "Tab") {
+      trapModalFocus(event);
+    }
+  });
+}
+
+function trapModalFocus(event) {
+  const activeModal =
+    elements.movieModal.classList.contains("open")
+      ? elements.movieModal
+      : elements.heroModal.classList.contains("open")
+        ? elements.heroModal
+        : null;
+
+  if (!activeModal) return;
+
+  const focusable = activeModal.querySelectorAll(
+    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+  );
+
+  if (!focusable.length) return;
+
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+/* ---------- PARALLAX ---------- */
+
+function initParallax() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  window.addEventListener("scroll", () => {
+    const hero = document.querySelector(".hero-copy");
+    if (!hero) return;
+
+    const y = Math.min(window.scrollY * .12, 100);
+    hero.style.setProperty("--parallax", `${y}px`);
+  }, {passive:true});
+}
+
+/* ---------- SCROLL ANIMATIONS ---------- */
+
+function initScrollAnimations() {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold:.08,
+    rootMargin:"0px 0px -40px"
+  });
+
+  window.revealObserver = observer;
+
+  $$(".reveal").forEach(element => observer.observe(element));
+}
+
+function observeNewRevealElements() {
+  if (!window.revealObserver) return;
+
+  $$(".reveal:not(.visible)").forEach(element => {
+    window.revealObserver.observe(element);
+  });
+}
+
+/* ---------- ACTIVE NAVIGATION ---------- */
+
+function initActiveNavigation() {
+  const sections = [
+    "home",
+    "movies",
+    "heroes",
+    "survey",
+    "timeline",
+    "favorites",
+    "about"
+  ].map(id => document.getElementById(id));
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+
+      $$(".nav-link").forEach(link => {
+        link.classList.toggle(
+          "active",
+          link.getAttribute("href") === "#" + entry.target.id
+        );
+      });
+    });
+  }, {
+    rootMargin:"-35% 0px -55% 0px",
+    threshold:0
+  });
+
+  sections.forEach(section => observer.observe(section));
+}
+
+/* ---------- HASH HANDLING ---------- */
+
+function handleInitialHash() {
+  if (!location.hash) return;
+
+  setTimeout(() => {
+    const target = document.querySelector(location.hash);
+    if (target) {
+      target.scrollIntoView({behavior:"smooth"});
+    }
+  }, 150);
+}
+
+/* ---------- TOASTS ---------- */
+
+function showToast(message, type = "") {
+  const toast = document.createElement("div");
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+
+  elements.toastContainer.appendChild(toast);
+
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transform = "translateY(10px)";
+    toast.style.transition = ".3s ease";
+
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+/* ---------- UTILITIES ---------- */
+
+function escapeHTML(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function formatDate(date) {
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      year:"numeric",
+      month:"short",
+      day:"numeric"
+    }).format(new Date(date));
+  } catch {
+    return "Recently";
+  }
+}
+
+function cryptoRandomId() {
+  if (window.crypto?.randomUUID) {
+    return crypto.randomUUID();
+  }
+
+  return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+/* ---------- IMAGE ERROR SAFETY ----------
+   Expose function globally because image tags use onerror.
+   ---------- */
+
+window.handleImageError = handleImageError;
+
+/* ---------- KEYBOARD / ACCESSIBILITY ----------
+   Clicking outside an open modal is handled above.
+   Escape closes it.
+   Focus is restored after close.
+   ---------- */
+
+/* ---------- EXTRA EVENT DELEGATION ----------
+   Supports favorite buttons rendered dynamically.
+   ---------- */
+
+document.addEventListener("click", event => {
+  const favorite = event.target.closest(
+    "[data-favorite-type]:not(#moviesGrid):not(#heroesGrid)"
+  );
+
+  if (favorite &&
+      !favorite.closest("#moviesGrid") &&
+      !favorite.closest("#heroesGrid") &&
+      !favorite.closest("#favoritesGrid")) {
+    toggleFavorite(
+      favorite.dataset.favoriteType,
+      favorite.dataset.favoriteId
+    );
+  }
+});
+
+/* ---------- KEEP USER RATING UI FRESH ----------
+   If the page has been open for a while and another local tab modifies
+   localStorage, refresh local state.
+   ---------- */
+
+window.addEventListener("storage", event => {
+  if (event.key === "marvelFavorites") {
+    favorites = readStorage("marvelFavorites", []);
+    if (!Array.isArray(favorites)) favorites = [];
+    renderMovies();
+    renderHeroes();
+    renderFavorites();
+    updateStatistics();
+  }
+
+  if (event.key === "marvelReviews") {
+    reviews = readStorage("marvelReviews", {});
+    if (!reviews || typeof reviews !== "object") reviews = {};
+    renderMovies();
+
+    if (activeMovieId) {
+      openMovieModal(activeMovieId);
+    }
+
+    updateStatistics();
+  }
+
+  if (event.key === "marvelSurveyParticipants") {
+    surveyParticipants = readStorage("marvelSurveyParticipants", 0);
+    updateStatistics();
+  }
+});
+</script>
+
+</body>
+</html>
